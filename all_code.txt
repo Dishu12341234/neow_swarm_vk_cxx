@@ -1,0 +1,3899 @@
+
+===== ./Application.cxx =====
+#include "Application.h"
+#include "Vertex.h"
+#include <array>
+#include <cstring>
+#include <iostream>
+#include <stdexcept>
+
+#include <math.h>
+#include <vulkan/vulkan.h>
+#include <vulkan/vulkan_core.h>
+
+// Converts a single 8-bit sRGB channel (0-255) to a linear float (0.0-1.0)
+#define SRGB_U8_TO_LINEAR(c)                                                   \
+  (((c) / 255.0f) <= 0.04045f                                                  \
+       ? (((c) / 255.0f) / 12.92f)                                             \
+       : powf((((c) / 255.0f) + 0.055f) / 1.055f, 2.4f))
+
+// Produces a VkClearColorValue for _SRGB attachments from 8-bit RGBA values
+#define VK_CLEAR_COLOR_SRGB(r, g, b, a)                                        \
+  ((VkClearColorValue){.float32 = {SRGB_U8_TO_LINEAR(r), SRGB_U8_TO_LINEAR(g), \
+                                   SRGB_U8_TO_LINEAR(b), (a) / 255.0f}})
+
+Application::Application() {}
+
+Application &Application::getInstance() {
+  static Application instance;
+  return instance;
+}
+
+void Application::init(const ApplicationCreateInfo &createInfo) {
+  this->processName = createInfo.processName;
+
+  initWindow(createInfo);
+  initVulkan(createInfo);
+}
+
+void Application::run() {
+  mainLoop();
+  cleanup();
+}
+
+void Application::initWindow(const ApplicationCreateInfo &createInfo) {
+  window.init(createInfo.window);
+  dimensions = window.getDimensions();
+
+  EventCreateInfo eventInfo{};
+  eventInfo.window = window.getHandle();
+  event.init(eventInfo);
+}
+
+void Application::initVulkan(const ApplicationCreateInfo &createInfo) {
+  DeviceCreateInfo deviceInfo{};
+  deviceInfo.appName = processName;
+  deviceInfo.window = window.getHandle();
+  deviceInfo.enableValidation = createInfo.enableValidation;
+  deviceInfo.maxMsaaSamples = createInfo.maxMsaaSamples;
+  device.init(deviceInfo);
+
+  vkContext = device.getContext();
+
+  SwapChainSupportDetails support = device.querySwapChainSupport();
+
+  SwapchainCreateInfo swapchainInfo{};
+  swapchainInfo.vkContext = vkContext;
+  swapchainInfo.window = window.getHandle();
+  swapchainInfo.surface = device.getSurface();
+  swapchainInfo.support = &support;
+  swapchainInfo.msaaSamples = device.getMsaaSamples();
+  swapchain.init(swapchainInfo);
+
+  createDescriptors();
+  createPipelines();
+
+  initFontLib();
+  createTextures();
+  createUniformBuffers();
+  writeDescriptorSets();
+
+  initGameObjects();
+  createCommandBuffers();
+  createSyncObjects();
+}
+
+void Application::createDescriptors() {
+  std::array<VkDescriptorSetLayoutBinding, 3> bindings{};
+
+  // 0 -> UBO
+  bindings[0].binding = 0;
+  bindings[0].descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+  bindings[0].descriptorCount = 1;
+  bindings[0].stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
+
+  // 1 -> block texture array
+  bindings[1].binding = 1;
+  bindings[1].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+  bindings[1].descriptorCount = 1;
+  bindings[1].stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+
+  // 2 -> font atlas
+  bindings[2].binding = 2;
+  bindings[2].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+  bindings[2].descriptorCount = 1;
+  bindings[2].stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+
+  DescriptorsCreateInfo descriptorsInfo{};
+  descriptorsInfo.vkContext = vkContext;
+  descriptorsInfo.bindings = bindings;
+  descriptors.init(descriptorsInfo);
+}
+
+void Application::createPipelines() {
+  // ---- blocks ----
+  auto blockAttributes = Vertex::getAttributeDescriptions();
+
+  GraphicsPipelineCreateInfo blockPipelineInfo{};
+  blockPipelineInfo.vkContext = vkContext;
+  blockPipelineInfo.renderPass = swapchain.getRenderPass();
+  blockPipelineInfo.msaaSamples = swapchain.getMsaaSamples();
+  blockPipelineInfo.descriptorSetLayout = descriptors.getLayout();
+  blockPipelineInfo.vertShaderPath = PROJECT_ROOT "shaders/block_v.spv";
+  blockPipelineInfo.fragShaderPath = PROJECT_ROOT "shaders/block_f.spv";
+  blockPipelineInfo.bindingDescription = Vertex::getBindingDescription();
+  blockPipelineInfo.attributeDescriptions = blockAttributes;
+  blockPipelineInfo.cullMode = VK_CULL_MODE_NONE; // switch to BACK_BIT once
+                                                  // your winding is verified
+  blockPipelineInfo.pushConstantSize = sizeof(PushConstantC1);
+  blockPipeline.init(blockPipelineInfo);
+
+  // ---- font ----
+  auto fontAttributes = FontVertex::getAttributeDescriptions();
+
+  GraphicsPipelineCreateInfo fontPipelineInfo{};
+  fontPipelineInfo.vkContext = vkContext;
+  fontPipelineInfo.renderPass = swapchain.getRenderPass();
+  fontPipelineInfo.msaaSamples = swapchain.getMsaaSamples();
+  fontPipelineInfo.descriptorSetLayout = descriptors.getLayout();
+  fontPipelineInfo.vertShaderPath = PROJECT_ROOT "shaders/font_v.spv";
+  fontPipelineInfo.fragShaderPath = PROJECT_ROOT "shaders/font_f.spv";
+  fontPipelineInfo.bindingDescription = FontVertex::getBindingDescription();
+  fontPipelineInfo.attributeDescriptions = fontAttributes;
+  fontPipelineInfo.cullMode = VK_CULL_MODE_NONE;
+  fontPipelineInfo.depthTest = false;
+  fontPipelineInfo.blendEnable = true;
+  fontPipelineInfo.pushConstantSize = sizeof(PushConstantC1);
+  fontPipeline.init(fontPipelineInfo);
+
+  auto rayAttributes = RayVertex::getAttributeDescriptions();
+
+  GraphicsPipelineCreateInfo rayPipelineInfo{};
+  rayPipelineInfo.vkContext = vkContext;
+  rayPipelineInfo.renderPass = swapchain.getRenderPass();
+  rayPipelineInfo.msaaSamples = swapchain.getMsaaSamples();
+  rayPipelineInfo.descriptorSetLayout = descriptors.getLayout();
+  rayPipelineInfo.vertShaderPath = PROJECT_ROOT "shaders/ray_v.spv";
+  rayPipelineInfo.fragShaderPath = PROJECT_ROOT "shaders/ray_f.spv";
+  rayPipelineInfo.bindingDescription = RayVertex::getBindingDescription();
+  rayPipelineInfo.attributeDescriptions = rayAttributes;
+  rayPipelineInfo.cullMode = VK_CULL_MODE_NONE;
+  rayPipelineInfo.depthTest = false;
+  rayPipelineInfo.blendEnable = true;
+  rayPipelineInfo.pushConstantSize = sizeof(PushConstantC1);
+  rayPipelineInfo.topology = VK_PRIMITIVE_TOPOLOGY_LINE_LIST;
+  rayPipeline.init(rayPipelineInfo);
+}
+
+void Application::initFontLib() {
+  if (FT_Init_FreeType(&ft)) {
+    throw std::runtime_error("ERROR::FREETYPE Could not init FreeType lib");
+  }
+}
+
+void Application::createTextures() {
+  // layer i of the array. layers without a path become bright pink
+  std::array<const char *, 3> blockPaths = {
+      PROJECT_ROOT "textures/grass_top.png",
+      PROJECT_ROOT "textures/grass_side.png", nullptr};
+
+  TextureCreateInfo blockTextureInfo{};
+  blockTextureInfo.vkContext = vkContext;
+  blockTextureInfo.paths = blockPaths;
+  blockTextureInfo.width = BLK_EXTENT;
+  blockTextureInfo.height = BLK_EXTENT;
+  blockTextureInfo.layerCount = BLK_LAYER_COUNT;
+  blockTextureInfo.isArray = true;
+  blockTextures.init(blockTextureInfo);
+
+  FontCreateInfo fontInfo{};
+  fontInfo.vkContext = vkContext;
+  fontInfo.ft = ft;
+  fontInfo.fontPath = PROJECT_ROOT "fonts/PixelifySans-VariableFont_wght.ttf";
+  font.init(fontInfo);
+  font.buildTextMesh("neon swarm", .1f);
+}
+
+void Application::createUniformBuffers() {
+  std::cout << "Creating Uniform Buffers..." << std::endl;
+
+  BufferCreateInfo bufferInfo{};
+  bufferInfo.size = sizeof(UniformBufferObject);
+  bufferInfo.usage = VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT;
+  bufferInfo.properties = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+                          VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+  bufferInfo.persistentMap = true;
+
+  for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+    utils::createBuffer(vkContext, bufferInfo, uniformBuffers[i]);
+  }
+}
+
+void Application::writeDescriptorSets() {
+  VkDescriptorImageInfo blockImageInfo{};
+  blockImageInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+  blockImageInfo.imageView = blockTextures.getImageView();
+  blockImageInfo.sampler = blockTextures.getSampler();
+
+  VkDescriptorImageInfo fontImageInfo{};
+  fontImageInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+  fontImageInfo.imageView = font.getImageView();
+  fontImageInfo.sampler = font.getSampler();
+
+  for (uint32_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+    VkDescriptorBufferInfo bufferInfo{};
+    bufferInfo.buffer = uniformBuffers[i].buffer;
+    bufferInfo.offset = 0;
+    bufferInfo.range = sizeof(UniformBufferObject);
+
+    descriptors.writeBuffer(i, 0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+                            bufferInfo);
+    descriptors.writeImage(i, 1, blockImageInfo);
+    descriptors.writeImage(i, 2, fontImageInfo);
+  }
+}
+
+// demo content: two quads facing the camera, one per texture layer
+void Application::initGameObjects() {
+  CameraCreateInfo cameraInfo{};
+  cameraInfo.position = glm::vec3(-3.f, 0.f, 0.f); // looks down +x
+  camera.init(cameraInfo);
+
+  MeshCreateInfo meshInfo{};
+  meshInfo.vkContext = vkContext;
+  meshInfo.vertexCapacity = 24;
+  meshInfo.indexCapacity = 36;
+  quadMesh.init(meshInfo);
+
+  // per face: bottom-left, bottom-right, top-right, top-left
+  // layer 0 = grass_top, 1 = grass_side, 2 = pink (missing)
+  std::array<Vertex, 24> vertices = {{
+      {{-.5f, -.5f, .5f}, {0.f, 1.f}, 1.f, 1.f},
+      {{.5f, -.5f, .5f}, {1.f, 1.f}, 1.f, 1.f},
+      {{.5f, .5f, .5f}, {1.f, 0.f}, 1.f, 1.f},
+      {{-.5f, .5f, .5f}, {0.f, 0.f}, 1.f, 1.f},
+      // -Z (bottom)
+  }};
+
+  std::array<uint32_t, 36> indices{};
+  for (uint32_t f = 0; f < 6; f++) {
+    const uint32_t b = f * 4;
+    const uint32_t quad[6] = {0, 1, 2, 2, 3, 0};
+    for (uint32_t i = 0; i < 6; i++)
+      indices[f * 6 + i] = b + quad[i];
+  }
+
+  quadMesh.upload(vertices, indices);
+
+  MeshCreateInfo rayMeshInfo{};
+  rayMeshInfo.vkContext = vkContext;
+  rayMeshInfo.vertexCapacity = 2;
+  rayMeshInfo.indexCapacity = 2;
+  rayMesh.init(rayMeshInfo);
+
+  std::array<RayVertex, 2> rayVertices;
+  rayVertices[0] = {.pos = {-.5f, -.5f, .5f}, .color = {1.f, 1.f, 1.f}};
+  rayVertices[1] = {.pos = {.5f, -.5f, .5f}, .color = {0.f, 1.f, 1.f}};
+  std::array<uint32_t, 4> rayIndices = {
+      0,
+      1,
+  };
+  rayMesh.upload(rayVertices, rayIndices);
+}
+
+void Application::createCommandBuffers() {
+  std::cout << "Creating Command Buffers..." << std::endl;
+
+  VkCommandBufferAllocateInfo allocInfo{};
+  allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+  allocInfo.commandPool = vkContext.commandPool;
+  allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+  allocInfo.commandBufferCount = MAX_FRAMES_IN_FLIGHT;
+
+  if (vkAllocateCommandBuffers(vkContext.device, &allocInfo,
+                               commandBuffers.data()) != VK_SUCCESS) {
+    throw std::runtime_error("failed to allocate command buffers");
+  }
+}
+
+void Application::createSyncObjects() {
+  VkSemaphoreCreateInfo semaphoreInfo{};
+  semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+
+  VkFenceCreateInfo fenceInfo{};
+  fenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
+  fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT; // start signaled
+
+  // Per-frame semaphores (image acquire) and fences
+  for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+    if (vkCreateSemaphore(vkContext.device, &semaphoreInfo, nullptr,
+                          &imageAvailableSemaphores[i]) != VK_SUCCESS ||
+        vkCreateFence(vkContext.device, &fenceInfo, nullptr,
+                      &inFlightFences[i]) != VK_SUCCESS) {
+      throw std::runtime_error("failed to create semaphore or fence!");
+    }
+  }
+
+  // Per-swapchain-image render-finished semaphores
+  for (uint32_t i = 0; i < swapchain.getImageCount(); i++) {
+    if (vkCreateSemaphore(vkContext.device, &semaphoreInfo, nullptr,
+                          &renderFinishedSemaphores[i]) != VK_SUCCESS) {
+      throw std::runtime_error("failed to create renderFinished semaphore!");
+    }
+  }
+}
+
+void Application::mainLoop() {
+  while (!window.shouldClose()) {
+    event.eventLoop();
+    drawFrame();
+  }
+}
+
+void Application::updateUniformBuffer(uint32_t currentImage) {
+  if (keys.justPressed(event, GLFW_KEY_ESCAPE))
+    glfwSetWindowShouldClose(window.getHandle(), GLFW_TRUE);
+
+  UniformBufferObject ubo{};
+  camera.update(ubo, swapchain.getExtent(), event);
+
+  memcpy(uniformBuffers[currentImage].mapped, &ubo, sizeof(ubo));
+
+  keys.update(event, {GLFW_KEY_ESCAPE});
+}
+
+void Application::drawFrame() {
+  // 1. Wait for previous frame to finish
+  vkWaitForFences(vkContext.device, 1, &inFlightFences[currentFrame], VK_TRUE,
+                  UINT64_MAX);
+
+  // 2. Acquire an image from the swapchain
+  uint32_t imageIndex;
+  VkResult res = vkAcquireNextImageKHR(
+      vkContext.device, swapchain.getSwapChain(), UINT64_MAX,
+      imageAvailableSemaphores[currentFrame], VK_NULL_HANDLE, &imageIndex);
+
+  if (res != VK_SUCCESS && res != VK_SUBOPTIMAL_KHR) {
+    throw std::runtime_error("failed to acquire swap chain image!");
+  }
+
+  // only reset the fence once we know we are going to submit work
+  vkResetFences(vkContext.device, 1, &inFlightFences[currentFrame]);
+
+  vkResetCommandBuffer(commandBuffers[currentFrame], 0);
+
+  updateUniformBuffer(currentFrame);
+  recordCommandBuffer(commandBuffers[currentFrame], imageIndex);
+
+  // 3. Submit the command buffer to the graphics queue
+  VkSubmitInfo submitInfo{};
+  submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+
+  VkSemaphore waitSemaphores[] = {imageAvailableSemaphores[currentFrame]};
+  VkPipelineStageFlags waitStages[] = {
+      VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};
+  submitInfo.waitSemaphoreCount = 1;
+  submitInfo.pWaitSemaphores = waitSemaphores;
+  submitInfo.pWaitDstStageMask = waitStages;
+
+  submitInfo.commandBufferCount = 1;
+  submitInfo.pCommandBuffers = &commandBuffers[currentFrame];
+
+  // renderFinishedSemaphore per swapchain image
+  VkSemaphore signalSemaphores[] = {renderFinishedSemaphores[imageIndex]};
+  submitInfo.signalSemaphoreCount = 1;
+  submitInfo.pSignalSemaphores = signalSemaphores;
+
+  if (vkQueueSubmit(vkContext.graphicsQueue, 1, &submitInfo,
+                    inFlightFences[currentFrame]) != VK_SUCCESS)
+    throw std::runtime_error("failed to submit draw command buffer!");
+
+  // 4. Present the image
+  VkPresentInfoKHR presentInfo{};
+  presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
+  presentInfo.waitSemaphoreCount = 1;
+  presentInfo.pWaitSemaphores = signalSemaphores;
+
+  VkSwapchainKHR swapChains[] = {swapchain.getSwapChain()};
+  presentInfo.swapchainCount = 1;
+  presentInfo.pSwapchains = swapChains;
+  presentInfo.pImageIndices = &imageIndex;
+
+  vkQueuePresentKHR(vkContext.presentQueue, &presentInfo);
+
+  // 5. Advance frame
+  currentFrame = (currentFrame + 1) % MAX_FRAMES_IN_FLIGHT;
+}
+
+void Application::recordCommandBuffer(VkCommandBuffer commandBuffer,
+                                      uint32_t imageIndex) {
+  VkCommandBufferBeginInfo beginInfo{};
+  beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+  beginInfo.flags = 0;
+  beginInfo.pInheritanceInfo = nullptr;
+
+  if (vkBeginCommandBuffer(commandBuffer, &beginInfo) != VK_SUCCESS) {
+    throw std::runtime_error("failed to begin recording command buffer!");
+  }
+
+  VkExtent2D &swapChainExtent = swapchain.getExtent();
+
+  VkRenderPassBeginInfo renderPassInfo{};
+  renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+  renderPassInfo.renderPass = swapchain.getRenderPass();
+  renderPassInfo.framebuffer = swapchain.getFramebuffer(imageIndex);
+
+  renderPassInfo.renderArea.offset = {0, 0};
+  renderPassInfo.renderArea.extent = swapChainExtent;
+
+  std::array<VkClearValue, 2> clearValues{};
+  clearValues[0].color = VK_CLEAR_COLOR_SRGB(10, 9, 40, 255);
+  clearValues[1].depthStencil = {1.0f, 0};
+
+  renderPassInfo.clearValueCount = static_cast<uint32_t>(clearValues.size());
+  renderPassInfo.pClearValues = clearValues.data();
+
+  vkCmdBeginRenderPass(commandBuffer, &renderPassInfo,
+                       VK_SUBPASS_CONTENTS_INLINE);
+
+  // dynamic state
+  VkViewport viewport{};
+  viewport.x = .0f;
+  viewport.y = .0f;
+  viewport.width = (float)swapChainExtent.width;
+  viewport.height = (float)swapChainExtent.height;
+  viewport.minDepth = .0f;
+  viewport.maxDepth = 1.0f;
+  vkCmdSetViewport(commandBuffer, 0, 1, &viewport);
+
+  VkRect2D scissor{};
+  scissor.offset = {0, 0};
+  scissor.extent = swapChainExtent;
+  vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
+
+  DrawInfo drawInfoBlock{};
+  drawInfoBlock.commandBuffer = commandBuffer;
+  drawInfoBlock.pipelineLayout = blockPipeline.getPipelineLayout();
+  drawInfoBlock.descriptorSet = descriptors.getSet(currentFrame);
+  drawInfoBlock.currentFrame = currentFrame;
+  drawInfoBlock.swapChainExtent = swapChainExtent;
+
+  DrawInfo drawInfoFont = drawInfoBlock;
+  drawInfoFont.pipelineLayout = fontPipeline.getPipelineLayout();
+
+  DrawInfo drawInfoRay = drawInfoBlock;
+  drawInfoRay.instanceCount = 32 * 32;
+  drawInfoRay.pipelineLayout = rayPipeline.getPipelineLayout();
+
+  // ---- blocks ----
+  blockPipeline.bind(commandBuffer);
+  PushConstantC1 model{};
+  model.data = glm::mat4(1.f);
+  quadMesh.draw(drawInfoBlock, &model, sizeof(model));
+
+  // ---- text (drawn last, on top of everything) ----
+  fontPipeline.bind(commandBuffer);
+  float aspect = float(swapChainExtent.width) / float(swapChainExtent.height);
+  PushConstantC1 c1{};
+  c1.data =
+      glm::ortho(-aspect, aspect, -1.0f, 1.0f, 0.0f, 1.0f) *
+      glm::translate(glm::mat4(1.f), glm::vec3(-aspect + .05f, -.85f, 0.f));
+  font.draw(drawInfoFont, c1);
+
+  // ---- rays ----
+  rayPipeline.bind(commandBuffer);
+  rayMesh.draw(drawInfoRay, &model, sizeof(model));
+  vkCmdEndRenderPass(commandBuffer);
+
+  if (vkEndCommandBuffer(commandBuffer) != VK_SUCCESS) {
+    throw std::runtime_error("failed to record command buffer!");
+  }
+}
+
+void Application::cleanup() {
+  vkDeviceWaitIdle(vkContext.device);
+
+  // Destroy per-frame semaphores and fences
+  for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+    vkDestroySemaphore(vkContext.device, imageAvailableSemaphores[i], nullptr);
+    vkDestroyFence(vkContext.device, inFlightFences[i], nullptr);
+  }
+
+  // Destroy per-swapchain-image render-finished semaphores
+  for (uint32_t i = 0; i < swapchain.getImageCount(); i++) {
+    vkDestroySemaphore(vkContext.device, renderFinishedSemaphores[i], nullptr);
+  }
+
+  quadMesh.cleanup();
+  rayMesh.cleanup();
+  font.cleanup();
+  blockTextures.cleanup();
+
+  for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+    utils::destroyBuffer(vkContext, uniformBuffers[i]);
+  }
+
+  blockPipeline.cleanup();
+  fontPipeline.cleanup();
+  rayPipeline.cleanup();
+  descriptors.cleanup();
+
+  FT_Done_FreeType(ft);
+
+  swapchain.cleanup();
+  device.cleanup(); // also destroys the command pool
+  window.cleanup();
+
+  std::cout << "Byeeeee :)" << std::endl;
+}
+
+Application::~Application() {}
+
+===== ./Application.h =====
+#pragma once
+#include "Camera.h"
+#include "Descriptors.h"
+#include "Device.h"
+#include "Event.h"
+#include "Fonts.h"
+#include "GraphicsPipeline.h"
+#include "Mesh.h"
+#include "PassInfo.hpp"
+#include "Structs.h"
+#include "Swapchain.h"
+#include "Textures.hpp"
+#include "Vertex.h"
+#include "Window.h"
+#include "utils.h"
+
+#define BLK_EXTENT 16
+#define BLK_LAYER_COUNT 32
+
+// Singleton, access it with Application::getInstance().
+// The constructor is empty on purpose, everything is set up in init() through
+// ApplicationCreateInfo. All members are plain values (no unique_ptr / new),
+// and since the instance is a function local static none of it lives on the
+// stack either.
+class Application {
+private:
+  Window window;
+  Event event;
+  Device device;
+  Swapchain swapchain;
+  Descriptors descriptors;
+
+  GraphicsPipeline blockPipeline;
+  GraphicsPipeline fontPipeline;
+  GraphicsPipeline rayPipeline;
+
+  Texture blockTextures;
+  Fonts font;
+  Camera camera;
+  Mesh<Vertex> quadMesh;
+  Mesh<RayVertex> rayMesh;
+
+  FT_Library ft{};
+
+  VulkanContext vkContext{};
+  ApplicationDimensions dimensions{};
+  const char *processName{"Vulkos"};
+
+  std::array<utils::Buffer, MAX_FRAMES_IN_FLIGHT> uniformBuffers{};
+  std::array<VkCommandBuffer, MAX_FRAMES_IN_FLIGHT> commandBuffers{};
+
+  std::array<VkSemaphore, MAX_FRAMES_IN_FLIGHT> imageAvailableSemaphores{};
+  std::array<VkSemaphore, MAX_SWAPCHAIN_IMAGES> renderFinishedSemaphores{};
+  std::array<VkFence, MAX_FRAMES_IN_FLIGHT> inFlightFences{};
+  uint32_t currentFrame{0};
+
+  KeyTracker keys;
+
+  Application();
+
+  void initWindow(const ApplicationCreateInfo &createInfo);
+  void initVulkan(const ApplicationCreateInfo &createInfo);
+
+  void createDescriptors();
+  void createPipelines();
+  void initFontLib();
+  void createTextures();
+  void createUniformBuffers();
+  void writeDescriptorSets();
+  void initGameObjects();
+  void createCommandBuffers();
+  void createSyncObjects();
+
+  void mainLoop();
+  void updateUniformBuffer(uint32_t currentImage);
+  void drawFrame();
+  void recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imageIndex);
+
+  void cleanup();
+
+public:
+  static Application &getInstance();
+
+  Application(const Application &) = delete;
+  Application &operator=(const Application &) = delete;
+
+  void init(const ApplicationCreateInfo &createInfo);
+  void run();
+
+  ~Application();
+};
+
+===== ./Camera.cxx =====
+#include "Camera.h"
+
+Camera::Camera() {}
+
+void Camera::init(const CameraCreateInfo &createInfo) {
+  cameraPos = createInfo.position;
+  yaw = createInfo.yaw;
+  pitch = createInfo.pitch;
+  fov = createInfo.fov;
+  nearPlane = createInfo.nearPlane;
+  farPlane = createInfo.farPlane;
+  sensitivity = createInfo.sensitivity;
+  speed = createInfo.speed;
+}
+
+void Camera::update(UniformBufferObject &UBO, VkExtent2D &swapChainExtent,
+                    Event &event) {
+  if (firstUpdate) {
+    lastX = event.mouseX;
+    lastY = event.mouseY;
+    firstUpdate = false;
+  }
+
+  double dx = (lastX - event.mouseX) * !locked;
+  double dy = (lastY - event.mouseY) * !locked;
+
+  lastX = event.mouseX;
+  lastY = event.mouseY;
+
+  yaw += dx * sensitivity;
+  if (yaw >= 360)
+    yaw -= 360;
+
+  if (yaw < 0)
+    yaw += 360;
+
+  pitch += dy * sensitivity;
+  pitch = glm::clamp(pitch, -89.9f, 89.9f);
+
+  // Z-up forward vector from yaw/pitch
+  forward.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
+  forward.y = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
+  forward.z = sin(glm::radians(pitch));
+  forward = glm::normalize(forward);
+
+  forwardFlat = glm::normalize(glm::vec3(forward.x, forward.y, 0.0f));
+  left = glm::normalize(glm::cross(worldUp, forwardFlat));
+
+  // ── movement ─────────────────────────────────────────────────────────────
+  float distance = speed * static_cast<float>(event.dt);
+
+  if (event.getKeyPressed(GLFW_KEY_W))
+    cameraPos += forwardFlat * distance;
+  if (event.getKeyPressed(GLFW_KEY_S))
+    cameraPos -= forwardFlat * distance;
+  if (event.getKeyPressed(GLFW_KEY_A))
+    cameraPos += left * distance;
+  if (event.getKeyPressed(GLFW_KEY_D))
+    cameraPos -= left * distance;
+  if (event.getKeyPressed(GLFW_KEY_SPACE))
+    cameraPos += worldUp * distance;
+  if (event.getKeyPressed(GLFW_KEY_LEFT_SHIFT))
+    cameraPos -= worldUp * distance;
+
+  // ── matrices ─────────────────────────────────────────────────────────────
+  UBO.model = glm::mat4(1.f);
+  UBO.view = glm::lookAt(cameraPos, cameraPos + forward, worldUp);
+
+  UBO.proj = glm::perspective(
+      glm::radians(fov), swapChainExtent.width / (float)swapChainExtent.height,
+      nearPlane, farPlane);
+
+  UBO.proj[1][1] *= -1;
+}
+
+Camera::~Camera() {}
+
+===== ./Camera.h =====
+#ifndef CAMERA_H
+#define CAMERA_H
+
+#include "Event.h"
+#include "PassInfo.hpp"
+
+// Z-up free fly camera
+// WASD to move, SPACE / LEFT SHIFT to go up / down, mouse to look
+class Camera {
+private:
+  glm::vec3 cameraPos{0.f};
+  glm::vec3 forward{1.f, 0.f, 0.f};
+  glm::vec3 forwardFlat{1.f, 0.f, 0.f};
+  glm::vec3 left{0.f, 1.f, 0.f};
+  glm::vec3 worldUp{0.f, 0.f, 1.f};
+
+  float pitch{0};
+  float yaw{0};
+  float speed{0};
+  float sensitivity{0.1f};
+  float fov{90.f};
+  float nearPlane{0.025f};
+  float farPlane{1000.f};
+
+  double lastX{0};
+  double lastY{0};
+  bool firstUpdate{true};
+
+public:
+  bool locked = false; // true -> ignore mouse look (menus, inventory, ...)
+
+  Camera();
+
+  void init(const CameraCreateInfo &createInfo);
+
+  void update(UniformBufferObject &UBO, VkExtent2D &swapChainExtent,
+              Event &event);
+
+  glm::vec3 getPosition() { return cameraPos; }
+
+  ~Camera();
+};
+
+#endif
+
+===== ./CMakeLists.txt =====
+cmake_minimum_required(VERSION 3.16)
+project(Vulkos LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20) # std::span, [[unlikely]]
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # for clangd
+
+# main.cxx enables validation layers when NDEBUG is not defined
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
+endif()
+
+find_package(Vulkan REQUIRED)
+find_package(glfw3 REQUIRED)
+find_package(glm REQUIRED)
+find_package(Freetype REQUIRED)
+
+add_executable(vulkos
+  main.cxx
+  Application.cxx
+  Camera.cxx
+  Descriptors.cxx
+  Device.cxx
+  Event.cxx
+  Fonts.cxx
+  GraphicsPipeline.cxx
+  Mesh.cxx
+  Swapchain.cxx
+  Textures.cxx
+  utils.cxx
+  Vertex.cxx
+  Window.cxx
+)
+
+target_include_directories(vulkos PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+
+target_link_libraries(vulkos PRIVATE
+  Vulkan::Vulkan
+  glfw
+  glm::glm
+  Freetype::Freetype
+)
+
+target_compile_options(vulkos PRIVATE -Wall)
+
+===== ./compile_shaders.sh =====
+#!/usr/bin/env bash
+set -e
+cd "$(dirname "$0")/shaders"
+
+if command -v glslc >/dev/null; then
+  compile() { glslc "$1" -o "$2"; }
+elif command -v glslangValidator >/dev/null; then
+  compile() { glslangValidator -V "$1" -o "$2"; }
+else
+  echo "need glslc or glslangValidator (Arch: sudo pacman -S shaderc)" >&2
+  exit 1
+fi
+
+for f in *.vert *.frag; do
+  [ -e "$f" ] || continue
+  name="${f%.*}"
+  case "$f" in
+    *.vert) out="${name}_v.spv" ;;
+    *.frag) out="${name}_f.spv" ;;
+  esac
+  echo "$f -> $out"
+  compile "$f" "$out"
+done
+
+===== ./Descriptors.cxx =====
+#include "Descriptors.h"
+#include <iostream>
+#include <stdexcept>
+
+Descriptors::Descriptors() {}
+
+void Descriptors::init(const DescriptorsCreateInfo &createInfo) {
+  std::cout << "Creating Descriptors..." << std::endl;
+  vkContext = createInfo.vkContext;
+
+  if (createInfo.bindings.size() > MAX_DESCRIPTOR_BINDINGS)
+    throw std::runtime_error("too many descriptor bindings!");
+
+  // ---- layout ----
+  VkDescriptorSetLayoutCreateInfo layoutInfo{};
+  layoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+  layoutInfo.bindingCount = static_cast<uint32_t>(createInfo.bindings.size());
+  layoutInfo.pBindings = createInfo.bindings.data();
+
+  if (vkCreateDescriptorSetLayout(vkContext.device, &layoutInfo, nullptr,
+                                  &descriptorSetLayout) != VK_SUCCESS) {
+    throw std::runtime_error("failed to create descriptor set layout!");
+  }
+
+  // ---- pool (one entry per binding, one set per frame) ----
+  std::array<VkDescriptorPoolSize, MAX_DESCRIPTOR_BINDINGS> poolSizes{};
+  for (size_t i = 0; i < createInfo.bindings.size(); i++) {
+    poolSizes[i].type = createInfo.bindings[i].descriptorType;
+    poolSizes[i].descriptorCount =
+        createInfo.bindings[i].descriptorCount * MAX_FRAMES_IN_FLIGHT;
+  }
+
+  VkDescriptorPoolCreateInfo poolInfo{};
+  poolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+  poolInfo.poolSizeCount = static_cast<uint32_t>(createInfo.bindings.size());
+  poolInfo.pPoolSizes = poolSizes.data();
+  poolInfo.maxSets = MAX_FRAMES_IN_FLIGHT;
+
+  if (vkCreateDescriptorPool(vkContext.device, &poolInfo, nullptr,
+                             &descriptorPool) != VK_SUCCESS) {
+    throw std::runtime_error("failed to create descriptor pool!");
+  }
+
+  // ---- sets ----
+  std::array<VkDescriptorSetLayout, MAX_FRAMES_IN_FLIGHT> layouts{};
+  layouts.fill(descriptorSetLayout);
+
+  VkDescriptorSetAllocateInfo allocInfo{};
+  allocInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+  allocInfo.descriptorPool = descriptorPool;
+  allocInfo.descriptorSetCount = MAX_FRAMES_IN_FLIGHT;
+  allocInfo.pSetLayouts = layouts.data();
+
+  if (vkAllocateDescriptorSets(vkContext.device, &allocInfo,
+                               descriptorSets.data()) != VK_SUCCESS) {
+    throw std::runtime_error("failed to allocate descriptor sets!");
+  }
+}
+
+void Descriptors::writeBuffer(uint32_t frame, uint32_t binding,
+                              VkDescriptorType type,
+                              const VkDescriptorBufferInfo &bufferInfo) {
+  VkWriteDescriptorSet descriptorWrite{};
+  descriptorWrite.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+  descriptorWrite.dstSet = descriptorSets[frame];
+  descriptorWrite.dstBinding = binding;
+  descriptorWrite.dstArrayElement = 0;
+  descriptorWrite.descriptorType = type;
+  descriptorWrite.descriptorCount = 1;
+  descriptorWrite.pBufferInfo = &bufferInfo;
+
+  vkUpdateDescriptorSets(vkContext.device, 1, &descriptorWrite, 0, nullptr);
+}
+
+void Descriptors::writeImage(uint32_t frame, uint32_t binding,
+                             const VkDescriptorImageInfo &imageInfo) {
+  VkWriteDescriptorSet descriptorWrite{};
+  descriptorWrite.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+  descriptorWrite.dstSet = descriptorSets[frame];
+  descriptorWrite.dstBinding = binding;
+  descriptorWrite.dstArrayElement = 0;
+  descriptorWrite.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+  descriptorWrite.descriptorCount = 1;
+  descriptorWrite.pImageInfo = &imageInfo;
+
+  vkUpdateDescriptorSets(vkContext.device, 1, &descriptorWrite, 0, nullptr);
+}
+
+void Descriptors::cleanup() {
+  vkDestroyDescriptorPool(vkContext.device, descriptorPool, nullptr);
+  vkDestroyDescriptorSetLayout(vkContext.device, descriptorSetLayout, nullptr);
+}
+
+Descriptors::~Descriptors() {}
+
+===== ./Descriptors.h =====
+#pragma once
+#include "PassInfo.hpp"
+
+// descriptor set layout + pool + one set per frame in flight
+class Descriptors {
+private:
+  VulkanContext vkContext{};
+
+  VkDescriptorSetLayout descriptorSetLayout{};
+  VkDescriptorPool descriptorPool{};
+  std::array<VkDescriptorSet, MAX_FRAMES_IN_FLIGHT> descriptorSets{};
+
+public:
+  Descriptors();
+
+  void init(const DescriptorsCreateInfo &createInfo);
+
+  void writeBuffer(uint32_t frame, uint32_t binding, VkDescriptorType type,
+                   const VkDescriptorBufferInfo &bufferInfo);
+  // combined image sampler
+  void writeImage(uint32_t frame, uint32_t binding,
+                  const VkDescriptorImageInfo &imageInfo);
+
+  VkDescriptorSetLayout getLayout() { return descriptorSetLayout; }
+  VkDescriptorSet getSet(uint32_t frame) { return descriptorSets[frame]; }
+
+  void cleanup();
+  ~Descriptors();
+};
+
+===== ./Device.cxx =====
+#include "Device.h"
+#include <algorithm>
+#include <cstring>
+#include <iostream>
+#include <stdexcept>
+
+Device::Device() {}
+
+void Device::init(const DeviceCreateInfo &createInfo) {
+  this->window = createInfo.window;
+  this->enableValidationLayers = createInfo.enableValidation;
+  this->maxMsaaSamples = createInfo.maxMsaaSamples;
+
+  createInstance(createInfo);
+  setupDebugMessenger();
+  createSurface();
+  pickPhysicalDevice();
+  createLogicalDevice();
+  createCommandPool();
+}
+
+void Device::createInstance(const DeviceCreateInfo &createInfo) {
+  std::cout << "Creating Vulkan Instance..." << std::endl;
+  if (enableValidationLayers && !checkValidationLayerSupport()) {
+    throw std::runtime_error("Validation layers requested, but not available");
+  }
+
+  // --- Application info ---
+  VkApplicationInfo appInfo{};
+  appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
+  appInfo.pApplicationName = createInfo.appName;
+  appInfo.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
+  appInfo.pEngineName = "No Engine";
+  appInfo.engineVersion = VK_MAKE_VERSION(1, 0, 0);
+  appInfo.apiVersion = VK_API_VERSION_1_3; // Use 1.1 for MoltenVK
+
+  // --- Required extensions ---
+  std::array<const char *, 16> extensions{};
+  uint32_t extensionCount = 0;
+
+  uint32_t glfwExtensionCount = 0;
+  const char **glfwExtensions =
+      glfwGetRequiredInstanceExtensions(&glfwExtensionCount);
+  for (uint32_t i = 0; i < glfwExtensionCount; i++)
+    extensions[extensionCount++] = glfwExtensions[i];
+
+  VkInstanceCreateInfo instanceInfo{};
+  instanceInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
+  instanceInfo.pApplicationInfo = &appInfo;
+
+#ifdef __APPLE__
+  extensions[extensionCount++] = VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME;
+  instanceInfo.flags |= VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR;
+#endif
+
+  if (enableValidationLayers)
+    extensions[extensionCount++] = VK_EXT_DEBUG_UTILS_EXTENSION_NAME;
+
+  instanceInfo.enabledExtensionCount = extensionCount;
+  instanceInfo.ppEnabledExtensionNames = extensions.data();
+
+  // --- Validation layers ---
+  VkDebugUtilsMessengerCreateInfoEXT debugCreateInfo{};
+  if (enableValidationLayers) {
+    instanceInfo.enabledLayerCount =
+        static_cast<uint32_t>(validationLayers.size());
+    instanceInfo.ppEnabledLayerNames = validationLayers.data();
+
+    populateDebugMessengerCreateInfo(debugCreateInfo);
+    instanceInfo.pNext =
+        &debugCreateInfo; // catches errors during instance create/destroy
+  }
+
+  if (vkCreateInstance(&instanceInfo, nullptr, &vkContext.instance) !=
+      VK_SUCCESS) {
+    throw std::runtime_error("failed to create instance!");
+  }
+}
+
+// finding if VL_LAYERS_KHRONOS_validation is there or not
+bool Device::checkValidationLayerSupport() {
+  std::array<VkLayerProperties, 64> availableLayers{};
+  uint32_t layerCount = static_cast<uint32_t>(availableLayers.size());
+  vkEnumerateInstanceLayerProperties(&layerCount, availableLayers.data());
+
+  for (const char *layerName : validationLayers) {
+    bool layerFound = false;
+
+    for (uint32_t i = 0; i < layerCount; i++) {
+      if (strcmp(layerName, availableLayers[i].layerName) == 0) {
+        layerFound = true;
+        break;
+      }
+    }
+
+    if (!layerFound) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+void Device::createSurface() {
+  std::cout << "Creating window surface..." << std::endl;
+  if (glfwCreateWindowSurface(vkContext.instance, window, nullptr, &surface) !=
+      VK_SUCCESS) {
+    throw std::runtime_error("Failed to create Window surface");
+  }
+}
+
+void Device::pickPhysicalDevice() {
+  std::cout << "Picking Physical Device..." << std::endl;
+
+  uint32_t deviceCount = 0;
+  vkEnumeratePhysicalDevices(vkContext.instance, &deviceCount, nullptr);
+
+  if (deviceCount == 0) {
+    throw std::runtime_error("failed to find GPUs that support Vulkan");
+  }
+
+  std::array<VkPhysicalDevice, 16> devices{};
+  deviceCount = std::min<uint32_t>(deviceCount, devices.size());
+  vkEnumeratePhysicalDevices(vkContext.instance, &deviceCount, devices.data());
+
+  int bestScore = 0;
+  for (uint32_t i = 0; i < deviceCount; i++) {
+    int score = rateDeviceSuitablity(devices[i]);
+    std::cout << "Score: " << score << std::endl;
+
+    if (score > bestScore) {
+      bestScore = score;
+      vkContext.physicalDevice = devices[i];
+    }
+  }
+
+  if (bestScore <= 0) {
+    throw std::runtime_error("Failed to find a suitable GPU");
+  }
+
+  QueueFamilyIndices indices = findQueueFamilies(vkContext.physicalDevice);
+  vkContext.graphicsFamily = indices.graphicsFamily.value();
+  vkContext.presentFamily = indices.presentFamily.value();
+
+  msaaSamples = getMaxUsableSampleCount();
+}
+
+// returns 0 if the device can't be used at all
+int Device::rateDeviceSuitablity(VkPhysicalDevice device) {
+  VkPhysicalDeviceProperties props;
+  VkPhysicalDeviceFeatures feats;
+  vkGetPhysicalDeviceProperties(device, &props);
+  vkGetPhysicalDeviceFeatures(device, &feats);
+
+  std::cout << "Device: " << props.deviceName << std::endl;
+
+  if (!findQueueFamilies(device).isComplete())
+    return 0;
+
+  if (!checkDeviceExtensionSupport(device))
+    return 0;
+
+  // swapchain must have at least one format and one present mode
+  uint32_t formatCount = 0;
+  uint32_t presentModeCount = 0;
+  vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &formatCount, nullptr);
+  vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &presentModeCount,
+                                            nullptr);
+  if (formatCount == 0 || presentModeCount == 0)
+    return 0;
+
+  int score = 0;
+
+  // Prefer discrete or integrated GPU
+  if (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
+    score += 20000;
+  else if (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU)
+    score += 5000;
+
+  // Bigger textures = better
+  score += props.limits.maxImageDimension2D;
+
+  // Useful features
+  if (feats.samplerAnisotropy)
+    score += 1000;
+
+  return score;
+}
+
+// Queue -> a line in which a set of commands needs to be executed
+// there maybe multiple types of queues(Graphics, Computem, ...)
+// Queue Family -> Conatains multiple queues for the GPU(Note: A queue family
+// must be homogenous)
+Device::QueueFamilyIndices Device::findQueueFamilies(VkPhysicalDevice device) {
+  QueueFamilyIndices indices;
+
+  std::array<VkQueueFamilyProperties, 16> queueFamilies{};
+  uint32_t queueFamilyCount = static_cast<uint32_t>(queueFamilies.size());
+  vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount,
+                                           queueFamilies.data());
+
+  for (uint32_t i = 0; i < queueFamilyCount; i++) {
+    if (queueFamilies[i].queueFlags & VK_QUEUE_GRAPHICS_BIT)
+      indices.graphicsFamily = i;
+
+    VkBool32 presentSupport = false;
+    vkGetPhysicalDeviceSurfaceSupportKHR(device, i, surface, &presentSupport);
+    if (presentSupport)
+      indices.presentFamily = i;
+
+    if (indices.isComplete())
+      break;
+  }
+  // NOTE: some GPU supports different graphics and presentation queues
+
+  return indices;
+}
+
+bool Device::checkDeviceExtensionSupport(VkPhysicalDevice device) {
+  std::array<VkExtensionProperties, 512> availableExtensions{};
+  uint32_t extensionCount = static_cast<uint32_t>(availableExtensions.size());
+  vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount,
+                                       availableExtensions.data());
+
+  for (uint32_t i = 0; i < extensionCount; i++) {
+    if (strcmp(availableExtensions[i].extensionName,
+               VK_KHR_SWAPCHAIN_EXTENSION_NAME) == 0)
+      return true;
+  }
+
+  return false;
+}
+
+VkSampleCountFlagBits Device::getMaxUsableSampleCount() {
+  VkPhysicalDeviceProperties physicalDeviceProperties;
+  vkGetPhysicalDeviceProperties(vkContext.physicalDevice,
+                                &physicalDeviceProperties);
+
+  VkSampleCountFlags counts =
+      physicalDeviceProperties.limits.framebufferColorSampleCounts &
+      physicalDeviceProperties.limits.framebufferDepthSampleCounts;
+
+  // walk down from the cap (see DeviceCreateInfo::maxMsaaSamples)
+  const VkSampleCountFlagBits candidates[] = {
+      VK_SAMPLE_COUNT_64_BIT, VK_SAMPLE_COUNT_32_BIT, VK_SAMPLE_COUNT_16_BIT,
+      VK_SAMPLE_COUNT_8_BIT,  VK_SAMPLE_COUNT_4_BIT,  VK_SAMPLE_COUNT_2_BIT};
+
+  for (VkSampleCountFlagBits candidate : candidates) {
+    if (candidate <= maxMsaaSamples && (counts & candidate))
+      return candidate;
+  }
+
+  return VK_SAMPLE_COUNT_1_BIT;
+}
+
+// Logical device -> A brige between the program and the GPU
+void Device::createLogicalDevice() {
+  std::cout << "Creating Logical Device..." << std::endl;
+
+  // right now only creating a single queue per family(can create muliple)
+  float queuePriority = 1.f;
+  std::array<VkDeviceQueueCreateInfo, 2> queueCreateInfos{};
+  uint32_t queueCreateInfoCount = 0;
+
+  const uint32_t families[2] = {vkContext.graphicsFamily,
+                                vkContext.presentFamily};
+  for (uint32_t i = 0; i < 2; i++) {
+    if (i == 1 && families[1] == families[0])
+      break;
+
+    queueCreateInfos[queueCreateInfoCount].sType =
+        VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+    queueCreateInfos[queueCreateInfoCount].queueFamilyIndex = families[i];
+    queueCreateInfos[queueCreateInfoCount].queueCount = 1;
+    queueCreateInfos[queueCreateInfoCount].pQueuePriorities = &queuePriority;
+    queueCreateInfoCount++;
+  }
+
+  // ---- Specifing which feature we wanna use ----
+  VkPhysicalDeviceFeatures supportedFeatures{};
+  vkGetPhysicalDeviceFeatures(vkContext.physicalDevice, &supportedFeatures);
+
+  VkPhysicalDeviceFeatures deviceFeatures{};
+  deviceFeatures.samplerAnisotropy = supportedFeatures.samplerAnisotropy;
+
+  std::array<const char *, 2> deviceExtensions{};
+  uint32_t deviceExtensionCount = 0;
+  deviceExtensions[deviceExtensionCount++] = VK_KHR_SWAPCHAIN_EXTENSION_NAME;
+#ifdef __APPLE__
+  deviceExtensions[deviceExtensionCount++] = "VK_KHR_portability_subset";
+#endif
+
+  VkDeviceCreateInfo createInfo{};
+  createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+  createInfo.queueCreateInfoCount = queueCreateInfoCount;
+  createInfo.pQueueCreateInfos = queueCreateInfos.data();
+  createInfo.pEnabledFeatures = &deviceFeatures;
+  createInfo.enabledExtensionCount = deviceExtensionCount;
+  createInfo.ppEnabledExtensionNames = deviceExtensions.data();
+
+  if (vkCreateDevice(vkContext.physicalDevice, &createInfo, nullptr,
+                     &vkContext.device) != VK_SUCCESS) {
+    throw std::runtime_error("Faild to create logical device");
+  }
+
+  // ---- retrive the queues ----
+  vkGetDeviceQueue(vkContext.device, vkContext.graphicsFamily, 0,
+                   &vkContext.graphicsQueue);
+  vkGetDeviceQueue(vkContext.device, vkContext.presentFamily, 0,
+                   &vkContext.presentQueue);
+}
+
+// Allocator for command buffers
+void Device::createCommandPool() {
+  std::cout << "Creating Command Pool..." << std::endl;
+
+  VkCommandPoolCreateInfo poolInfo{};
+  poolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
+  poolInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
+  poolInfo.queueFamilyIndex = vkContext.graphicsFamily;
+
+  if (vkCreateCommandPool(vkContext.device, &poolInfo, nullptr,
+                          &vkContext.commandPool) != VK_SUCCESS) {
+    throw std::runtime_error("failed to create command pool");
+  }
+}
+
+// This function asks the GPU about the capablities of the SwapChain
+SwapChainSupportDetails Device::querySwapChainSupport() {
+  SwapChainSupportDetails details;
+
+  vkGetPhysicalDeviceSurfaceCapabilitiesKHR(vkContext.physicalDevice, surface,
+                                            &details.capabilities);
+
+  details.formatCount = static_cast<uint32_t>(details.formats.size());
+  vkGetPhysicalDeviceSurfaceFormatsKHR(vkContext.physicalDevice, surface,
+                                       &details.formatCount,
+                                       details.formats.data());
+
+  details.presentModeCount = static_cast<uint32_t>(details.presentModes.size());
+  vkGetPhysicalDeviceSurfacePresentModesKHR(vkContext.physicalDevice, surface,
+                                            &details.presentModeCount,
+                                            details.presentModes.data());
+
+  return details;
+}
+
+// -----------------------------------------------------------------------
+// Debug messenger
+// -----------------------------------------------------------------------
+VkResult Device::CreateDebugUtilsMessengerEXT(
+    VkInstance instance, const VkDebugUtilsMessengerCreateInfoEXT *pCreateInfo,
+    const VkAllocationCallbacks *pAllocator,
+    VkDebugUtilsMessengerEXT *pDebugMessenger) {
+  auto func = (PFN_vkCreateDebugUtilsMessengerEXT)vkGetInstanceProcAddr(
+      instance, "vkCreateDebugUtilsMessengerEXT");
+
+  if (func != nullptr)
+    return func(instance, pCreateInfo, pAllocator, pDebugMessenger);
+
+  return VK_ERROR_EXTENSION_NOT_PRESENT;
+}
+
+void Device::DestroyDebugUtilsMessengerEXT(
+    VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger,
+    const VkAllocationCallbacks *pAllocator) {
+  auto func = (PFN_vkDestroyDebugUtilsMessengerEXT)vkGetInstanceProcAddr(
+      instance, "vkDestroyDebugUtilsMessengerEXT");
+
+  if (func != nullptr)
+    func(instance, debugMessenger, pAllocator);
+}
+
+void Device::populateDebugMessengerCreateInfo(
+    VkDebugUtilsMessengerCreateInfoEXT &createInfo) {
+  createInfo = {};
+  createInfo.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
+
+  // add VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT here if you want spam
+  createInfo.messageSeverity =
+      VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT | // likely bugs
+      VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;    // violations / crashes
+
+  createInfo.messageType =
+      VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT |    // unrelated to spec
+      VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT | // spec violations
+      VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT; // non-optimal usage
+
+  createInfo.pfnUserCallback = debugCallback;
+  createInfo.pUserData = nullptr;
+}
+
+VKAPI_ATTR VkBool32 VKAPI_CALL Device::debugCallback(
+    VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
+    VkDebugUtilsMessageTypeFlagsEXT messageType,
+    const VkDebugUtilsMessengerCallbackDataEXT *pCallbackData,
+    void * /*pUserData*/) {
+  const char *severity = "VERBOSE";
+  if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT)
+    severity = "ERROR  ";
+  else if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT)
+    severity = "WARNING";
+  else if (messageSeverity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT)
+    severity = "INFO   ";
+
+  const char *type = "GENERAL   ";
+  if (messageType & VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT)
+    type = "VALIDATION";
+  else if (messageType & VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT)
+    type = "PERF      ";
+
+  std::cerr << "\n[VK " << severity << "][" << type << "] "
+            << pCallbackData->pMessage << "\n";
+
+  return VK_FALSE;
+}
+
+void Device::setupDebugMessenger() {
+  if (!enableValidationLayers)
+    return;
+
+  VkDebugUtilsMessengerCreateInfoEXT createInfo{};
+  populateDebugMessengerCreateInfo(createInfo);
+
+  if (CreateDebugUtilsMessengerEXT(vkContext.instance, &createInfo, nullptr,
+                                   &debugMessenger) != VK_SUCCESS)
+    throw std::runtime_error("Failed to set up debug messenger!");
+}
+
+void Device::cleanup() {
+  vkDestroyCommandPool(vkContext.device, vkContext.commandPool, nullptr);
+  vkDestroyDevice(vkContext.device, nullptr);
+  vkDestroySurfaceKHR(vkContext.instance, surface, nullptr);
+
+  if (enableValidationLayers && debugMessenger != VK_NULL_HANDLE)
+    DestroyDebugUtilsMessengerEXT(vkContext.instance, debugMessenger, nullptr);
+
+  vkDestroyInstance(vkContext.instance, nullptr);
+}
+
+Device::~Device() {}
+
+===== ./Device.h =====
+#pragma once
+#include "PassInfo.hpp"
+#include <optional>
+
+// instance, debug messenger, surface, physical + logical device, queues and
+// the main command pool
+class Device {
+private:
+  VulkanContext vkContext{};
+  VkSurfaceKHR surface{};
+  GLFWwindow *window{nullptr};
+  VkDebugUtilsMessengerEXT debugMessenger{};
+
+  bool enableValidationLayers{false};
+  VkSampleCountFlagBits maxMsaaSamples{VK_SAMPLE_COUNT_1_BIT};
+  VkSampleCountFlagBits msaaSamples{VK_SAMPLE_COUNT_1_BIT};
+
+  std::array<const char *, 1> validationLayers = {"VK_LAYER_KHRONOS_validation"};
+
+  struct QueueFamilyIndices {
+    std::optional<uint32_t> graphicsFamily;
+    std::optional<uint32_t> presentFamily;
+
+    bool isComplete() {
+      return graphicsFamily.has_value() && presentFamily.has_value();
+    }
+  };
+
+  // Static callback (required signature)
+  static VKAPI_ATTR VkBool32 VKAPI_CALL
+  debugCallback(VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
+                VkDebugUtilsMessageTypeFlagsEXT messageType,
+                const VkDebugUtilsMessengerCallbackDataEXT *pCallbackData,
+                void *pUserData);
+
+  static void populateDebugMessengerCreateInfo(
+      VkDebugUtilsMessengerCreateInfoEXT &createInfo);
+
+  // Proxy loaders (extension functions aren't auto-loaded)
+  static VkResult CreateDebugUtilsMessengerEXT(
+      VkInstance instance,
+      const VkDebugUtilsMessengerCreateInfoEXT *pCreateInfo,
+      const VkAllocationCallbacks *pAllocator,
+      VkDebugUtilsMessengerEXT *pDebugMessenger);
+
+  static void
+  DestroyDebugUtilsMessengerEXT(VkInstance instance,
+                                VkDebugUtilsMessengerEXT debugMessenger,
+                                const VkAllocationCallbacks *pAllocator);
+
+  bool checkValidationLayerSupport();
+  void createInstance(const DeviceCreateInfo &createInfo);
+  void setupDebugMessenger();
+  void createSurface();
+
+  void pickPhysicalDevice();
+  int rateDeviceSuitablity(VkPhysicalDevice device);
+  QueueFamilyIndices findQueueFamilies(VkPhysicalDevice device);
+  bool checkDeviceExtensionSupport(VkPhysicalDevice device);
+  VkSampleCountFlagBits getMaxUsableSampleCount();
+
+  void createLogicalDevice();
+  void createCommandPool();
+
+public:
+  Device();
+
+  void init(const DeviceCreateInfo &createInfo);
+
+  SwapChainSupportDetails querySwapChainSupport();
+
+  const VulkanContext &getContext() { return vkContext; }
+  VkSurfaceKHR getSurface() { return surface; }
+  VkSampleCountFlagBits getMsaaSamples() { return msaaSamples; }
+
+  void cleanup();
+  ~Device();
+};
+
+===== ./Event.cxx =====
+#include "Event.h"
+#include <chrono>
+
+Event::Event() {}
+
+void Event::init(const EventCreateInfo &createInfo) {
+  window = createInfo.window;
+
+  // the callbacks find us through the user pointer
+  // (we must not move after this, which is fine since the Application is a
+  // singleton)
+  glfwSetWindowUserPointer(window, this);
+  glfwSetKeyCallback(window, Event::keyPressedCallback);
+  glfwSetCursorPosCallback(window, Event::cursorPositionCallback);
+  glfwSetMouseButtonCallback(window, Event::mouseButtonCallback);
+
+  glfwGetCursorPos(window, &mouseX, &mouseY);
+}
+
+void Event::keyPressedCallback(GLFWwindow *window, int key, int scancode,
+                               int action, int mods) {
+  if (action == GLFW_REPEAT || key < 0)
+    return;
+  Event *event = static_cast<Event *>(glfwGetWindowUserPointer(window));
+  if (!event)
+    return;
+
+  event->keyDown[key] = (action == GLFW_PRESS);
+}
+
+void Event::cursorPositionCallback(GLFWwindow *window, double xpos,
+                                   double ypos) {
+  Event *event = static_cast<Event *>(glfwGetWindowUserPointer(window));
+  if (!event)
+    return;
+
+  event->mouseX = xpos;
+  event->mouseY = ypos;
+}
+
+void Event::mouseButtonCallback(GLFWwindow *window, int button, int action,
+                                int mods) {
+  if (action == GLFW_REPEAT || button < 0)
+    return;
+  Event *event = static_cast<Event *>(glfwGetWindowUserPointer(window));
+  if (!event)
+    return;
+
+  event->mouseDown[button] = (action == GLFW_PRESS);
+}
+
+void Event::eventLoop() {
+  static auto startingTime = std::chrono::high_resolution_clock::now();
+  static auto lastTime = startingTime;
+
+  auto currentTime = std::chrono::high_resolution_clock::now();
+  timeElapsed_ms =
+      std::chrono::duration<double, std::milli>(currentTime - startingTime)
+          .count();
+
+  auto delta = currentTime - lastTime;
+  lastTime = currentTime;
+
+  dt = std::chrono::duration<double, std::milli>(delta).count();
+  glfwPollEvents();
+}
+
+bool Event::getKeyPressed(int key) { return keyDown[key]; }
+
+bool Event::getMouseButtonPressed(int button) { return mouseDown[button]; }
+
+const unsigned long long Event::getTimeElapsed_ms() { return timeElapsed_ms; }
+
+Event::~Event() {}
+
+===== ./Event.h =====
+#ifndef EVENT_H
+#define EVENT_H
+#include "PassInfo.hpp"
+#include <array>
+#include <initializer_list>
+
+class Event {
+private:
+  GLFWwindow *window{nullptr};
+  std::array<bool, GLFW_KEY_LAST + 1> keyDown{};
+  std::array<bool, GLFW_MOUSE_BUTTON_LAST + 1> mouseDown{};
+
+  unsigned long long timeElapsed_ms = 0; // elapsed Time in millseconds
+
+  static void keyPressedCallback(GLFWwindow *window, int key, int scancode,
+                                 int action, int mods);
+  static void mouseButtonCallback(GLFWwindow *window, int button, int action,
+                                  int mods);
+  static void cursorPositionCallback(GLFWwindow *window, double xpos,
+                                     double ypos);
+
+public:
+  double dt{0};
+  double mouseX{0}, mouseY{0};
+
+  Event();
+  void init(const EventCreateInfo &createInfo);
+
+  void eventLoop();
+  bool getKeyPressed(int key);
+  bool getMouseButtonPressed(int button);
+
+  const unsigned long long getTimeElapsed_ms();
+  ~Event();
+};
+
+class KeyTracker {
+  std::array<bool, GLFW_KEY_LAST + 1> prevState{};
+
+public:
+  // Call this once per frame AFTER all key checks
+  void update(Event &event, std::initializer_list<int> keys) {
+    for (int key : keys)
+      prevState[key] = event.getKeyPressed(key);
+  }
+
+  bool justPressed(Event &event, int key) {
+    return event.getKeyPressed(key) && !prevState[key];
+  }
+
+  bool justReleased(Event &event, int key) {
+    return !event.getKeyPressed(key) && prevState[key];
+  }
+};
+
+#endif
+
+===== ./Fonts.cxx =====
+#include "Fonts.h"
+
+#include <algorithm>
+#include <cstring>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+Fonts::Fonts() {}
+
+void Fonts::init(const FontCreateInfo &createInfo) {
+  vkContext = createInfo.vkContext;
+  ft = createInfo.ft;
+  pixelHeight = createInfo.pixelHeight;
+
+  MeshCreateInfo meshInfo{};
+  meshInfo.vkContext = vkContext;
+  meshInfo.vertexCapacity = MAX_TEXT_CHARS * 4;
+  meshInfo.indexCapacity = MAX_TEXT_CHARS * 6;
+  mesh.init(meshInfo);
+
+  createAtlas(createInfo);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// createAtlas
+// the glyphs are blitted straight into the texture's staging memory, so there
+// is no cpu side copy of the atlas
+// ─────────────────────────────────────────────────────────────────────────────
+void Fonts::createAtlas(const FontCreateInfo &createInfo) {
+  // ── 1. Load face ─────────────────────────────────────────────────────────
+  FT_Face face;
+  if (FT_New_Face(ft, createInfo.fontPath, 0, &face))
+    throw std::runtime_error(std::string("FreeType: failed to load font: ") +
+                             createInfo.fontPath);
+
+  FT_Set_Pixel_Sizes(face, 0, pixelHeight);
+
+  // ── 2. First pass: measure atlas ─────────────────────────────────────────
+  uint32_t totalWidth = 0;
+  uint32_t maxHeight = 0;
+
+  for (uint32_t c = FIRST_CHAR; c <= LAST_CHAR; ++c) {
+    if (FT_Load_Char(face, c, FT_LOAD_RENDER)) {
+      std::cerr << "FreeType: failed to load glyph '" << (char)c << "'\n";
+      continue;
+    }
+    totalWidth += face->glyph->bitmap.width + 1;
+    maxHeight = std::max(maxHeight, face->glyph->bitmap.rows);
+  }
+
+  atlasW = totalWidth;
+  atlasH = maxHeight;
+
+  // ── 3. Blank R8 texture, the R channel is swizzled into all four channels
+  // so sampling .r in the shader returns the greyscale coverage
+  TextureCreateInfo textureInfo{};
+  textureInfo.vkContext = vkContext;
+  textureInfo.width = atlasW;
+  textureInfo.height = atlasH;
+  textureInfo.format = VK_FORMAT_R8_UNORM;
+  textureInfo.bytesPerPixel = 1;
+  textureInfo.filter = createInfo.filter;
+  textureInfo.components.r = VK_COMPONENT_SWIZZLE_R;
+  textureInfo.components.g = VK_COMPONENT_SWIZZLE_R;
+  textureInfo.components.b = VK_COMPONENT_SWIZZLE_R;
+  textureInfo.components.a = VK_COMPONENT_SWIZZLE_R;
+  texture.init(textureInfo);
+
+  uint8_t *atlasPixels = static_cast<uint8_t *>(texture.getUploadPointer());
+
+  // ── 4. Second pass: blit + record metrics ─────────────────────────────────
+  uint32_t penX = 0;
+
+  for (uint32_t c = FIRST_CHAR; c <= LAST_CHAR; ++c) {
+    if (FT_Load_Char(face, c, FT_LOAD_RENDER))
+      continue;
+
+    FT_GlyphSlot g = face->glyph;
+    uint32_t bw = g->bitmap.width;
+    uint32_t bh = g->bitmap.rows;
+    int pitch = g->bitmap.pitch;
+
+    for (uint32_t row = 0; row < bh; ++row) {
+      uint8_t *src = g->bitmap.buffer + row * pitch;
+      uint8_t *dest = atlasPixels + row * atlasW + penX;
+      memcpy(dest, src, bw);
+    }
+
+    GlyphInfo &info = glyphs[c - FIRST_CHAR];
+    info.bitmapW = bw;
+    info.bitmapH = bh;
+    info.bearingX = g->bitmap_left;
+    info.bearingY = g->bitmap_top;
+    info.advanceX = static_cast<int32_t>(g->advance.x);
+
+    info.u0 = static_cast<float>(penX) / static_cast<float>(atlasW);
+    info.v0 = 0.0f;
+    info.u1 = static_cast<float>(penX + bw) / static_cast<float>(atlasW);
+    info.v1 = static_cast<float>(bh) / static_cast<float>(atlasH);
+
+    penX += bw + 1;
+  }
+
+  FT_Done_Face(face);
+
+  // ── 5. Upload ─────────────────────────────────────────────────────────────
+  texture.submitUpload();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// buildTextMesh
+// ─────────────────────────────────────────────────────────────────────────────
+float Fonts::buildTextMesh(const char *text, float screenScale) {
+  const float px2ws = screenScale / static_cast<float>(pixelHeight);
+  // Line height: full pixel height plus a small gap, converted to world space
+  const float lineHeight = static_cast<float>(pixelHeight) * px2ws * 1.2f;
+
+  uint32_t vertexCount = 0;
+  uint32_t indexCount = 0;
+
+  float penX = 0.0f;
+  float penY = 0.0f;    // advances downward on each \n
+  float maxPenX = 0.0f; // track the widest line for the return value
+
+  for (const char *it = text; *it != '\0'; ++it) {
+    uint32_t c = static_cast<unsigned char>(*it);
+
+    if (c == '\n') {
+      maxPenX = std::max(maxPenX, penX);
+      penX = 0.0f;
+      penY += lineHeight;
+      continue;
+    }
+
+    if (c < FIRST_CHAR || c > LAST_CHAR)
+      continue;
+
+    const GlyphInfo &g = glyphs[c - FIRST_CHAR];
+
+    if (g.bitmapW == 0 || g.bitmapH == 0) {
+      penX += static_cast<float>(g.advanceX) / 64.0f * px2ws;
+      continue;
+    }
+
+    if (vertexCount + 4 > vertices.size())
+      break; // out of room (raise MAX_TEXT_CHARS)
+
+    float x0 = penX + static_cast<float>(g.bearingX) * px2ws;
+    float x1 = x0 + static_cast<float>(g.bitmapW) * px2ws;
+
+    float y0 = penY + (-static_cast<float>(g.bearingY) * px2ws);
+    float y1 = penY + (static_cast<float>(g.bitmapH - g.bearingY) * px2ws);
+
+    uint32_t base = vertexCount;
+
+    vertices[vertexCount++] = FontVertex{{x0, y0, 0.f}, {g.u0, g.v0}}; // TL
+    vertices[vertexCount++] = FontVertex{{x1, y0, 0.f}, {g.u1, g.v0}}; // TR
+    vertices[vertexCount++] = FontVertex{{x1, y1, 0.f}, {g.u1, g.v1}}; // BR
+    vertices[vertexCount++] = FontVertex{{x0, y1, 0.f}, {g.u0, g.v1}}; // BL
+
+    indices[indexCount++] = base + 0;
+    indices[indexCount++] = base + 1;
+    indices[indexCount++] = base + 2;
+    indices[indexCount++] = base + 2;
+    indices[indexCount++] = base + 3;
+    indices[indexCount++] = base + 0;
+
+    penX += static_cast<float>(g.advanceX) / 64.0f * px2ws;
+  }
+
+  maxPenX = std::max(maxPenX, penX); // account for the last (or only) line
+
+  mesh.upload(std::span<const FontVertex>(vertices.data(), vertexCount),
+              std::span<const uint32_t>(indices.data(), indexCount));
+
+  return maxPenX;
+}
+
+void Fonts::draw(const DrawInfo &drawInfo, PushConstantC1 &c1) {
+  mesh.draw(drawInfo, &c1, sizeof(PushConstantC1), VK_SHADER_STAGE_VERTEX_BIT);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+void Fonts::cleanup() {
+  mesh.cleanup();
+  texture.cleanup();
+}
+
+Fonts::~Fonts() {}
+
+===== ./Fonts.h =====
+#ifndef FONT_H
+#define FONT_H
+
+#include "Mesh.h"
+#include "PassInfo.hpp"
+#include "Textures.hpp"
+#include "Vertex.h"
+
+// ── Per-glyph metrics + atlas UV coords
+// ───────────────────────────────────────
+struct GlyphInfo {
+  // Pixel dimensions of the glyph bitmap
+  uint32_t bitmapW = 0, bitmapH = 0;
+
+  // Bearing: offset from the pen origin to the top-left of the bitmap (px)
+  int32_t bearingX = 0, bearingY = 0;
+
+  // How far to advance the pen after drawing this glyph (px, in 1/64 units
+  // → divide by 64)
+  int32_t advanceX = 0;
+
+  // UV coordinates inside the atlas texture  [0..1]
+  float u0 = 0, v0 = 0; // top-left
+  float u1 = 0, v1 = 0; // bottom-right
+};
+
+class Fonts {
+private:
+  VulkanContext vkContext{};
+  FT_Library ft{};
+
+  static constexpr uint32_t FIRST_CHAR = 32; // space
+  static constexpr uint32_t LAST_CHAR = 126; // '~'
+  static constexpr uint32_t NUM_CHARS = LAST_CHAR - FIRST_CHAR + 1;
+
+  // Pixel size used when rasterising glyphs
+  uint32_t pixelHeight{64};
+
+  Mesh<FontVertex> mesh;
+  Texture texture;
+  std::array<GlyphInfo, NUM_CHARS> glyphs{};
+  uint32_t atlasW = 0, atlasH = 0;
+
+  // cpu side text geometry lives here, no allocations per text
+  std::array<FontVertex, MAX_TEXT_CHARS * 4> vertices{};
+  std::array<uint32_t, MAX_TEXT_CHARS * 6> indices{};
+
+  void createAtlas(const FontCreateInfo &createInfo);
+
+public:
+  Fonts();
+
+  void init(const FontCreateInfo &createInfo);
+
+  // returns the width of the widest line (same units as screenScale)
+  float buildTextMesh(const char *text, float screenScale);
+
+  void draw(const DrawInfo &drawInfo, PushConstantC1 &c1);
+
+  VkImageView getImageView() { return texture.getImageView(); }
+  VkSampler getSampler() { return texture.getSampler(); }
+
+  void cleanup();
+  ~Fonts();
+};
+
+#endif // !FONT_H
+
+===== ./GraphicsPipeline.cxx =====
+#include "GraphicsPipeline.h"
+#include "utils.h"
+#include <iostream>
+#include <stdexcept>
+
+GraphicsPipeline::GraphicsPipeline() {}
+
+void GraphicsPipeline::init(const GraphicsPipelineCreateInfo &createInfo) {
+  std::cout << "Creating Graphics Pipeline..." << std::endl;
+  vkContext = createInfo.vkContext;
+
+  auto vertShaderCode = utils::readFile(createInfo.vertShaderPath);
+  auto fragShaderCode = utils::readFile(createInfo.fragShaderPath);
+
+  VkShaderModule vertShaderModule = createShaderModule(vertShaderCode);
+  VkShaderModule fragShaderModule = createShaderModule(fragShaderCode);
+
+  // shaderStageCreation
+  VkPipelineShaderStageCreateInfo vertShaderStageInfo{};
+  vertShaderStageInfo.sType =
+      VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+  vertShaderStageInfo.stage =
+      VK_SHADER_STAGE_VERTEX_BIT; // telling vulkan 'which stage must this
+                                  // shader go'
+  vertShaderStageInfo.module = vertShaderModule;
+  vertShaderStageInfo.pName = "main";
+
+  VkPipelineShaderStageCreateInfo fragShaderStageInfo{};
+  fragShaderStageInfo.sType =
+      VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+  fragShaderStageInfo.stage = VK_SHADER_STAGE_FRAGMENT_BIT;
+  fragShaderStageInfo.module = fragShaderModule;
+  fragShaderStageInfo.pName = "main";
+
+  VkPipelineShaderStageCreateInfo shaderStages[] = {vertShaderStageInfo,
+                                                    fragShaderStageInfo};
+
+  VkPipelineVertexInputStateCreateInfo vertexInputInfo{};
+  vertexInputInfo.sType =
+      VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+  vertexInputInfo.vertexBindingDescriptionCount = 1;
+  vertexInputInfo.vertexAttributeDescriptionCount =
+      static_cast<uint32_t>(createInfo.attributeDescriptions.size());
+  vertexInputInfo.pVertexBindingDescriptions = &createInfo.bindingDescription;
+  vertexInputInfo.pVertexAttributeDescriptions =
+      createInfo.attributeDescriptions.data();
+
+  // input assembly
+  VkPipelineInputAssemblyStateCreateInfo inputAssembly{};
+  inputAssembly.sType =
+      VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
+  inputAssembly.topology = createInfo.topology;
+  inputAssembly.primitiveRestartEnable = VK_FALSE;
+
+  // dyanmic scissor and viewport
+  VkDynamicState dynamicStates[] = {VK_DYNAMIC_STATE_VIEWPORT,
+                                    VK_DYNAMIC_STATE_SCISSOR};
+
+  VkPipelineDynamicStateCreateInfo dynamicState{};
+  dynamicState.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
+  dynamicState.dynamicStateCount = 2;
+  dynamicState.pDynamicStates = dynamicStates;
+
+  VkPipelineViewportStateCreateInfo viewportState{};
+  viewportState.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
+  viewportState.viewportCount = 1;
+  viewportState.scissorCount = 1;
+
+  // Rasterizer
+  VkPipelineRasterizationStateCreateInfo rasterizer{};
+  rasterizer.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
+  rasterizer.depthClampEnable = VK_FALSE;
+  rasterizer.rasterizerDiscardEnable = VK_FALSE;
+  rasterizer.polygonMode = VK_POLYGON_MODE_FILL;
+  rasterizer.lineWidth = 1.0f;
+  rasterizer.cullMode = createInfo.cullMode;
+  rasterizer.frontFace = createInfo.frontFace;
+  rasterizer.depthBiasEnable = VK_FALSE;
+
+  // MSAA
+  VkPipelineMultisampleStateCreateInfo multisampling{};
+  multisampling.sType =
+      VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
+  multisampling.sampleShadingEnable = VK_FALSE;
+  multisampling.rasterizationSamples = createInfo.msaaSamples;
+
+  VkPipelineDepthStencilStateCreateInfo depthStencil{};
+  depthStencil.sType =
+      VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+  depthStencil.depthTestEnable = createInfo.depthTest ? VK_TRUE : VK_FALSE;
+  depthStencil.depthWriteEnable = createInfo.depthTest ? VK_TRUE : VK_FALSE;
+  depthStencil.depthCompareOp = VK_COMPARE_OP_LESS;
+  depthStencil.depthBoundsTestEnable = VK_FALSE;
+  depthStencil.stencilTestEnable = VK_FALSE;
+
+  /// color blending
+  VkPipelineColorBlendAttachmentState colorBlendAttachment{};
+  colorBlendAttachment.colorWriteMask =
+      VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT |
+      VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+  colorBlendAttachment.blendEnable = createInfo.blendEnable ? VK_TRUE : VK_FALSE;
+  // Standard alpha blending: result = srcColor * srcAlpha + dstColor * (1 -
+  // srcAlpha)
+  colorBlendAttachment.srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
+  colorBlendAttachment.dstColorBlendFactor =
+      VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+  colorBlendAttachment.colorBlendOp = VK_BLEND_OP_ADD;
+  colorBlendAttachment.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
+  colorBlendAttachment.dstAlphaBlendFactor = VK_BLEND_FACTOR_ZERO;
+  colorBlendAttachment.alphaBlendOp = VK_BLEND_OP_ADD;
+
+  VkPipelineColorBlendStateCreateInfo colorBlending{};
+  colorBlending.sType =
+      VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
+  colorBlending.logicOpEnable = VK_FALSE;
+  colorBlending.attachmentCount = 1;
+  colorBlending.pAttachments = &colorBlendAttachment;
+
+  // Pipeline Layout
+  //(passing data to uniform objects in shaders)
+  VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
+  pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+  pipelineLayoutInfo.setLayoutCount = 1;
+  pipelineLayoutInfo.pSetLayouts = &createInfo.descriptorSetLayout;
+
+  VkPushConstantRange pushConstant{};
+  pushConstant.offset = 0;
+  pushConstant.size = createInfo.pushConstantSize;
+  pushConstant.stageFlags = createInfo.pushConstantStages;
+
+  if (createInfo.pushConstantSize > 0) {
+    pipelineLayoutInfo.pPushConstantRanges = &pushConstant;
+    pipelineLayoutInfo.pushConstantRangeCount = 1;
+  }
+
+  if (vkCreatePipelineLayout(vkContext.device, &pipelineLayoutInfo, nullptr,
+                             &pipelineLayout) != VK_SUCCESS) {
+    throw std::runtime_error("failed to create pipeline layout!");
+  }
+
+  // creating graphics pipeline
+  VkGraphicsPipelineCreateInfo pipelineInfo{};
+  pipelineInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
+  pipelineInfo.stageCount = 2; // the shader stage count
+  pipelineInfo.pStages = shaderStages;
+
+  pipelineInfo.pVertexInputState = &vertexInputInfo;
+  pipelineInfo.pInputAssemblyState = &inputAssembly;
+  pipelineInfo.pViewportState = &viewportState;
+  pipelineInfo.pRasterizationState = &rasterizer;
+  pipelineInfo.pMultisampleState = &multisampling;
+  pipelineInfo.pDepthStencilState = &depthStencil;
+  pipelineInfo.pColorBlendState = &colorBlending;
+  pipelineInfo.pDynamicState = &dynamicState;
+
+  pipelineInfo.layout = pipelineLayout;
+
+  pipelineInfo.renderPass = createInfo.renderPass; // passs the render pass
+  pipelineInfo.subpass = 0;
+
+  if (vkCreateGraphicsPipelines(vkContext.device, VK_NULL_HANDLE, 1,
+                                &pipelineInfo, nullptr,
+                                &graphicsPipeline) != VK_SUCCESS) {
+    throw std::runtime_error("failed to create graphics pipeline!");
+  }
+
+  // vulkan copies it internally so it can be destroid safely
+  vkDestroyShaderModule(vkContext.device, fragShaderModule, nullptr);
+  vkDestroyShaderModule(vkContext.device, vertShaderModule, nullptr);
+}
+
+VkShaderModule GraphicsPipeline::createShaderModule(const std::vector<char> &code) {
+  VkShaderModuleCreateInfo createInfo{};
+  createInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
+  createInfo.codeSize = code.size();
+  createInfo.pCode = reinterpret_cast<const uint32_t *>(code.data());
+
+  VkShaderModule shaderModule;
+  if (vkCreateShaderModule(vkContext.device, &createInfo, nullptr,
+                           &shaderModule) != VK_SUCCESS) {
+    throw std::runtime_error("Failed to create shader module");
+  }
+
+  return shaderModule;
+}
+
+void GraphicsPipeline::bind(VkCommandBuffer commandBuffer) {
+  vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
+                    graphicsPipeline);
+}
+
+void GraphicsPipeline::cleanup() {
+  vkDestroyPipeline(vkContext.device, graphicsPipeline, nullptr);
+  vkDestroyPipelineLayout(vkContext.device, pipelineLayout, nullptr);
+}
+
+GraphicsPipeline::~GraphicsPipeline() {}
+
+===== ./GraphicsPipeline.h =====
+#ifndef H_GPIPE
+#define H_GPIPE
+#include "PassInfo.hpp"
+#include <vector>
+
+// One data driven pipeline. Instead of one subclass per pipeline (copy pasting
+// 150 lines each time) everything that differs is in GraphicsPipelineCreateInfo.
+// Viewport and scissor are dynamic -> set them in the command buffer.
+class GraphicsPipeline {
+private:
+  VulkanContext vkContext{};
+
+  VkPipelineLayout pipelineLayout{};
+  VkPipeline graphicsPipeline{};
+
+  VkShaderModule createShaderModule(const std::vector<char> &code);
+
+public:
+  GraphicsPipeline();
+
+  void init(const GraphicsPipelineCreateInfo &createInfo);
+
+  VkPipelineLayout getPipelineLayout() { return pipelineLayout; }
+  VkPipeline getPipeline() { return graphicsPipeline; }
+
+  void bind(VkCommandBuffer commandBuffer);
+
+  void cleanup();
+  ~GraphicsPipeline();
+};
+#endif
+
+===== ./main.cxx =====
+#include "Application.h"
+#include <cstdlib>
+#include <iostream>
+#include <stdexcept>
+
+// for PID
+#include <unistd.h>
+
+int main(int argc, char const *argv[]) {
+  pid_t pid = getpid();
+  std::cout << "process ID: " << pid << std::endl;
+  std::cout << "Process Name: " << argv[0] << std::endl;
+
+  ApplicationCreateInfo createInfo{};
+  createInfo.processName = argv[0];
+  createInfo.window.title = "Vulkos";
+  createInfo.window.forceX11 = true;
+#ifndef NDEBUG
+  createInfo.enableValidation = true;
+#endif
+
+  Application &application = Application::getInstance();
+  try {
+    application.init(createInfo);
+    application.run();
+  } catch (const std::exception &e) {
+    std::cerr << e.what() << '\n';
+    return EXIT_FAILURE;
+  }
+
+  return EXIT_SUCCESS;
+}
+
+===== ./Mesh.cxx =====
+#include "Mesh.h"
+#include "Vertex.h"
+#include <algorithm>
+#include <cstring>
+
+template <typename T> Mesh<T>::Mesh() {}
+
+template <typename T> void Mesh<T>::init(const MeshCreateInfo &createInfo) {
+  vkContext = createInfo.vkContext;
+
+  if (createInfo.vertexCapacity > 0)
+    growBuffers(stagingVertexBuffer, vertexBuffer,
+                sizeof(T) * createInfo.vertexCapacity,
+                VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
+
+  if (createInfo.indexCapacity > 0)
+    growBuffers(stagingIndexBuffer, indexBuffer,
+                sizeof(uint32_t) * createInfo.indexCapacity,
+                VK_BUFFER_USAGE_INDEX_BUFFER_BIT);
+}
+
+// (re)creates a staging + device local pair, old contents are dropped
+template <typename T>
+void Mesh<T>::growBuffers(utils::Buffer &staging, utils::Buffer &gpuBuffer,
+                          VkDeviceSize required, VkBufferUsageFlags usage) {
+  VkDeviceSize newSize = std::max(required, gpuBuffer.size * 2);
+
+  utils::destroyBuffer(vkContext, staging);
+  utils::destroyBuffer(vkContext, gpuBuffer);
+
+  BufferCreateInfo bufferInfo{};
+  bufferInfo.size = newSize;
+
+  // TX
+  bufferInfo.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
+  bufferInfo.properties = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+                          VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+  bufferInfo.persistentMap = true;
+  utils::createBuffer(vkContext, bufferInfo, staging);
+
+  // the actual buffer, destination of the transfer
+  bufferInfo.usage = VK_BUFFER_USAGE_TRANSFER_DST_BIT | usage;
+  bufferInfo.properties = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+  bufferInfo.persistentMap = false;
+  utils::createBuffer(vkContext, bufferInfo, gpuBuffer);
+}
+
+template <typename T>
+void Mesh<T>::upload(std::span<const T> vertices,
+                     std::span<const uint32_t> indices) {
+  vertexCount = static_cast<uint32_t>(vertices.size());
+  indexCount = static_cast<uint32_t>(indices.size());
+
+  if (vertexCount == 0 || indexCount == 0)
+    return;
+
+  // the old buffers might still be in use by a frame in flight
+  vkQueueWaitIdle(vkContext.graphicsQueue);
+
+  const VkDeviceSize vertexBytes = sizeof(T) * vertexCount;
+  const VkDeviceSize indexBytes = sizeof(uint32_t) * indexCount;
+
+  if (vertexBytes > vertexBuffer.size)
+    growBuffers(stagingVertexBuffer, vertexBuffer, vertexBytes,
+                VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
+
+  if (indexBytes > indexBuffer.size)
+    growBuffers(stagingIndexBuffer, indexBuffer, indexBytes,
+                VK_BUFFER_USAGE_INDEX_BUFFER_BIT);
+
+  memcpy(stagingVertexBuffer.mapped, vertices.data(), (size_t)vertexBytes);
+  utils::copyBuffer(vkContext, stagingVertexBuffer.buffer, vertexBuffer.buffer,
+                    vertexBytes);
+
+  memcpy(stagingIndexBuffer.mapped, indices.data(), (size_t)indexBytes);
+  utils::copyBuffer(vkContext, stagingIndexBuffer.buffer, indexBuffer.buffer,
+                    indexBytes);
+}
+
+template <typename T>
+void Mesh<T>::draw(const DrawInfo &drawInfo, const void *pushConstants,
+                   uint32_t pushConstantSize, VkShaderStageFlags stageFlags) {
+  if (vertexCount == 0 || indexCount == 0) [[unlikely]]
+    return;
+
+  VkBuffer vertexBuffers[] = {vertexBuffer.buffer};
+  VkDeviceSize offsets[] = {0};
+
+  vkCmdBindVertexBuffers(drawInfo.commandBuffer, 0, 1, vertexBuffers, offsets);
+  vkCmdBindIndexBuffer(drawInfo.commandBuffer, indexBuffer.buffer, 0,
+                       VK_INDEX_TYPE_UINT32);
+
+  if (pushConstants != nullptr && pushConstantSize > 0)
+    vkCmdPushConstants(drawInfo.commandBuffer, drawInfo.pipelineLayout,
+                       stageFlags, 0, pushConstantSize, pushConstants);
+
+  vkCmdBindDescriptorSets(
+      drawInfo.commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
+      drawInfo.pipelineLayout, 0, 1, &drawInfo.descriptorSet, 0, nullptr);
+
+  vkCmdDrawIndexed(drawInfo.commandBuffer, indexCount, drawInfo.instanceCount,
+                   0, 0, 0);
+}
+
+template <typename T> void Mesh<T>::cleanup() {
+  utils::destroyBuffer(vkContext, stagingVertexBuffer);
+  utils::destroyBuffer(vkContext, vertexBuffer);
+  utils::destroyBuffer(vkContext, stagingIndexBuffer);
+  utils::destroyBuffer(vkContext, indexBuffer);
+  vertexCount = 0;
+  indexCount = 0;
+}
+
+template <typename T> Mesh<T>::~Mesh() {}
+
+template class Mesh<Vertex>;
+template class Mesh<FontVertex>;
+template class Mesh<RayVertex>;
+
+===== ./Mesh.h =====
+#pragma once
+#include "PassInfo.hpp"
+#include "utils.h"
+#include <span>
+
+// GPU mesh. Keeps NO cpu copy of the vertices: upload() writes straight into a
+// persistently mapped staging buffer and copies it to the device local buffer.
+// Buffers grow (x2) on demand, so the caller owns the cpu side data.
+template <typename T> class Mesh {
+private:
+  VulkanContext vkContext{};
+
+  utils::Buffer stagingVertexBuffer{};
+  utils::Buffer vertexBuffer{};
+  utils::Buffer stagingIndexBuffer{};
+  utils::Buffer indexBuffer{};
+
+  uint32_t vertexCount{0};
+  uint32_t indexCount{0};
+
+  void growBuffers(utils::Buffer &staging, utils::Buffer &gpuBuffer,
+                   VkDeviceSize required, VkBufferUsageFlags usage);
+
+public:
+  Mesh();
+
+  void init(const MeshCreateInfo &createInfo);
+
+  void upload(std::span<const T> vertices, std::span<const uint32_t> indices);
+
+  // the pipeline must already be bound
+  void draw(const DrawInfo &drawInfo, const void *pushConstants,
+            uint32_t pushConstantSize,
+            VkShaderStageFlags stageFlags = VK_SHADER_STAGE_VERTEX_BIT);
+
+  uint32_t getIndexCount() { return indexCount; }
+
+  void cleanup();
+  ~Mesh();
+};
+
+===== ./PassInfo.hpp =====
+#ifndef PASSINFO_HPP
+#define PASSINFO_HPP
+
+#define GLFW_INCLUDE_VULKAN
+#include "Structs.h"
+#include <GLFW/glfw3.h>
+#include <array>
+#include <cstdint>
+#include <ft2build.h>
+#include FT_FREETYPE_H
+#include <span>
+
+#define PROJECT_ROOT "/home/divyansh/starter/"
+
+#define MAX_FRAMES_IN_FLIGHT 3
+#define MAX_SWAPCHAIN_IMAGES 8
+#define MAX_DESCRIPTOR_BINDINGS 16
+#define MAX_TEXT_CHARS 512
+
+// ---------------------------------------------------------------------------
+// Shared context. Every class gets a copy of this (it is just a handful of
+// handles) through its creation struct.
+// ---------------------------------------------------------------------------
+struct VulkanContext {
+  VkInstance instance{};
+  VkPhysicalDevice physicalDevice{};
+  VkDevice device{};
+  VkQueue graphicsQueue{};
+  VkQueue presentQueue{};
+  VkCommandPool commandPool{};
+  uint32_t graphicsFamily{0};
+  uint32_t presentFamily{0};
+};
+
+// ---------------------------------------------------------------------------
+// Creation structs
+// ---------------------------------------------------------------------------
+struct WindowCreateInfo {
+  int width{1080};
+  int height{720};
+  const char *title{"Vulkan"};
+  bool resizable{false};
+  bool cursorDisabled{true};
+  bool forceX11{false};
+};
+
+struct EventCreateInfo {
+  GLFWwindow *window{nullptr};
+};
+
+struct DeviceCreateInfo {
+  const char *appName{"Vulkos"};
+  GLFWwindow *window{nullptr};
+  bool enableValidation{false};
+  VkSampleCountFlagBits maxMsaaSamples{VK_SAMPLE_COUNT_2_BIT};
+};
+
+struct SwapChainSupportDetails {
+  VkSurfaceCapabilitiesKHR capabilities{};
+  std::array<VkSurfaceFormatKHR, 32> formats{};
+  uint32_t formatCount{0};
+  std::array<VkPresentModeKHR, 8> presentModes{};
+  uint32_t presentModeCount{0};
+};
+
+struct SwapchainCreateInfo {
+  VulkanContext vkContext{};
+  GLFWwindow *window{nullptr};
+  VkSurfaceKHR surface{};
+  const SwapChainSupportDetails *support{nullptr};
+  VkSampleCountFlagBits msaaSamples{VK_SAMPLE_COUNT_1_BIT};
+};
+
+struct BufferCreateInfo {
+  VkDeviceSize size{0};
+  VkBufferUsageFlags usage{0};
+  VkMemoryPropertyFlags properties{0};
+  bool persistentMap{false};
+};
+
+struct ImageCreateInfo {
+  uint32_t width{1};
+  uint32_t height{1};
+  uint32_t mipLevels{1};
+  uint32_t arrayLayers{1};
+  VkSampleCountFlagBits samples{VK_SAMPLE_COUNT_1_BIT};
+  VkFormat format{VK_FORMAT_R8G8B8A8_SRGB};
+  VkImageTiling tiling{VK_IMAGE_TILING_OPTIMAL};
+  VkImageUsageFlags usage{0};
+  VkMemoryPropertyFlags properties{VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT};
+};
+
+struct ImageViewCreateInfo {
+  VkImage image{};
+  VkImageViewType viewType{VK_IMAGE_VIEW_TYPE_2D};
+  VkFormat format{VK_FORMAT_UNDEFINED};
+  VkImageAspectFlags aspectMask{VK_IMAGE_ASPECT_COLOR_BIT};
+  uint32_t mipLevels{1};
+  uint32_t layerCount{1};
+  VkComponentMapping components{}; // zero == identity swizzle
+};
+
+struct ImageTransitionInfo {
+  VkImage image{};
+  VkImageAspectFlags aspectMask{VK_IMAGE_ASPECT_COLOR_BIT};
+  VkImageLayout oldLayout{VK_IMAGE_LAYOUT_UNDEFINED};
+  VkImageLayout newLayout{VK_IMAGE_LAYOUT_UNDEFINED};
+  uint32_t mipLevels{1};
+  uint32_t layerCount{1};
+};
+
+struct TextureCreateInfo {
+  VulkanContext vkContext{};
+
+  // layer i is loaded from paths[i]
+  // a nullptr entry (or a layer past the end of 'paths') is filled with
+  // bright pink so missing textures are easy to spot
+  // if 'paths' is empty the texture is blank (zeroed) and you fill it through
+  // Texture::getUploadPointer() + Texture::submitUpload()
+  std::span<const char *const> paths{};
+
+  uint32_t width{0}; // 0 -> taken from the first valid file in 'paths'
+  uint32_t height{0};
+  uint32_t layerCount{1};
+  bool isArray{false}; // view as sampler2DArray
+
+  VkFormat format{VK_FORMAT_R8G8B8A8_SRGB};
+  uint32_t bytesPerPixel{4};
+  VkComponentMapping components{};
+  VkFilter filter{VK_FILTER_NEAREST};
+};
+
+struct MeshCreateInfo {
+  VulkanContext vkContext{};
+  uint32_t vertexCapacity{0}; // in vertices, 0 -> allocated on first upload
+  uint32_t indexCapacity{0};  // in indices
+};
+
+struct FontCreateInfo {
+  VulkanContext vkContext{};
+  FT_Library ft{};
+  const char *fontPath{nullptr};
+  uint32_t pixelHeight{64};
+  VkFilter filter{VK_FILTER_NEAREST};
+};
+
+struct DescriptorsCreateInfo {
+  VulkanContext vkContext{};
+  std::span<const VkDescriptorSetLayoutBinding> bindings{};
+};
+
+struct GraphicsPipelineCreateInfo {
+  VulkanContext vkContext{};
+  VkRenderPass renderPass{};
+  VkSampleCountFlagBits msaaSamples{VK_SAMPLE_COUNT_1_BIT};
+  VkDescriptorSetLayout descriptorSetLayout{};
+
+  const char *vertShaderPath{nullptr};
+  const char *fragShaderPath{nullptr};
+
+  VkVertexInputBindingDescription bindingDescription{};
+  std::span<const VkVertexInputAttributeDescription> attributeDescriptions{};
+
+  VkPrimitiveTopology topology{VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST};
+  VkCullModeFlags cullMode{VK_CULL_MODE_BACK_BIT};
+  VkFrontFace frontFace{VK_FRONT_FACE_COUNTER_CLOCKWISE};
+  bool depthTest{true};
+  bool blendEnable{false};
+
+  uint32_t pushConstantSize{0}; // 0 -> no push constants
+  VkShaderStageFlags pushConstantStages{VK_SHADER_STAGE_VERTEX_BIT};
+};
+
+struct CameraCreateInfo {
+  glm::vec3 position{0.f, 0.f, 0.f};
+  float yaw{0.f};
+  float pitch{0.f};
+  float fov{90.f};
+  float nearPlane{0.025f};
+  float farPlane{1000.f};
+  float sensitivity{0.1f};
+  float speed{.0054f}; // units per millisecond
+};
+
+struct ApplicationCreateInfo {
+  const char *processName{"Vulkos"};
+  WindowCreateInfo window{};
+  bool enableValidation{false};
+  VkSampleCountFlagBits maxMsaaSamples{VK_SAMPLE_COUNT_2_BIT};
+};
+
+#endif
+
+===== ./shaders/block.frag =====
+#version 450
+
+layout(binding = 1) uniform sampler2DArray blockTextures;
+
+layout(location = 0) in vec2 fragUV;
+layout(location = 1) in float fragLayer;
+layout(location = 2) in float fragBrightness;
+
+layout(location = 0) out vec4 outColor;
+
+void main() {
+  vec4 texel = texture(blockTextures, vec3(fragUV, fragLayer));
+  outColor = vec4(texel.rgb * fragBrightness, texel.a);
+}
+
+===== ./shaders/block.vert =====
+#version 450
+
+layout(binding = 0) uniform UniformBufferObject {
+  mat4 model;
+  mat4 view;
+  mat4 proj;
+} ubo;
+
+layout(push_constant) uniform PushConstant {
+  mat4 model;
+} pc;
+
+layout(location = 0) in vec3 inPos;
+layout(location = 1) in vec2 inUV;
+layout(location = 2) in float inLayer;
+layout(location = 3) in float inBrightness;
+
+layout(location = 0) out vec2 fragUV;
+layout(location = 1) out float fragLayer;
+layout(location = 2) out float fragBrightness;
+
+void main() {
+  gl_Position = ubo.proj * ubo.view * pc.model * vec4(inPos, 1.0);
+  fragUV = inUV;
+  fragLayer = inLayer;
+  fragBrightness = inBrightness;
+}
+
+===== ./shaders/compile.sh =====
+#!/bin/sh
+# run from the shaders folder
+glslc block.vert -o block_v.spv
+glslc block.frag -o block_f.spv
+glslc font.vert  -o font_v.spv
+glslc font.frag  -o font_f.spv
+
+===== ./shaders/font.frag =====
+#version 450
+
+layout(binding = 2) uniform sampler2D fontAtlas;
+
+layout(location = 0) in vec2 fragUV;
+layout(location = 0) out vec4 outColor;
+
+void main() {
+  // atlas is R8 (swizzled so r is in every channel) -> coverage
+  float coverage = texture(fontAtlas, fragUV).r;
+  outColor = vec4(1.0, 1.0, 1.0, coverage);
+}
+
+===== ./shaders/font.vert =====
+#version 450
+
+layout(push_constant) uniform PushConstant {
+  mat4 proj;
+} pc;
+
+layout(location = 0) in vec3 inPos;
+layout(location = 1) in vec2 inUV;
+
+layout(location = 0) out vec2 fragUV;
+
+void main() {
+  gl_Position = pc.proj * vec4(inPos, 1.0);
+  fragUV = inUV;
+}
+
+===== ./shaders/ray.frag =====
+#version 450
+ 
+
+layout(location = 0) in vec3 inColor;
+layout(location = 0) out vec4 outColor;
+
+void main()
+{
+  outColor = vec4(inColor, 1.f);
+}
+
+===== ./shaders/ray.vert =====
+#version 450
+
+layout(binding = 0) uniform UniformBufferObject {
+  mat4 model;
+  mat4 view;
+  mat4 proj;
+} ubo;
+
+layout(push_constant) uniform PushConstant {
+  mat4 model;
+} pc;
+//C1
+
+
+layout(location = 0) in vec3 pos;
+layout(location = 1) in vec3 color;
+
+layout(location = 0) out vec3 outColor;
+
+void main() {
+
+  gl_Position = ubo.proj * ubo.view * pc.model * vec4(pos + vec3(0, gl_InstanceIndex, 0), 1.0);
+  outColor = color;
+  gl_PointSize = 2.f;
+}
+
+===== ./Structs.h =====
+#pragma once
+
+#define GLFW_INCLUDE_VULKAN
+#include <GLFW/glfw3.h>
+#define GLM_FORCE_RADIANS
+#define GLM_FORCE_DEPTH_ZERO_TO_ONE
+#define GLM_ENABLE_EXPERIMENTAL
+#include <cstdint>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+
+// UBO
+struct UniformBufferObject {
+  glm::mat4 model;
+  glm::mat4 view;
+  glm::mat4 proj;
+};
+
+// PCS
+struct PushConstantC1 {
+  glm::mat4 data;
+};
+
+// everything a mesh needs to record its draw call
+// (the pipeline itself is bound by the caller)
+struct DrawInfo {
+  VkCommandBuffer commandBuffer{};
+  VkPipelineLayout pipelineLayout{};
+  VkDescriptorSet descriptorSet{};
+  uint32_t currentFrame{0};
+  VkExtent2D swapChainExtent{};
+  uint32_t instanceCount{1};
+};
+
+struct Transform {
+  glm::vec3 position{0.f};
+  glm::vec3 rotation{0.f};
+  glm::vec3 scale{1.f};
+};
+
+struct ApplicationDimensions {
+  int fbw = 0; // frame buffer width
+  int fbh = 0; // frame buffer height
+
+  int ww = 0; // window width
+  int wh = 0; // window height
+
+  int cw = 0; // Canonical width
+  int ch = 0; // Canonical Height
+};
+
+===== ./Swapchain.cxx =====
+#include "Swapchain.h"
+#include "utils.h"
+#include <algorithm>
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+
+Swapchain::Swapchain() {}
+
+void Swapchain::init(const SwapchainCreateInfo &createInfo) {
+  this->vkContext = createInfo.vkContext;
+  this->window = createInfo.window;
+  this->surface = createInfo.surface;
+  this->msaaSamples = createInfo.msaaSamples;
+  this->useMsaa = msaaSamples != VK_SAMPLE_COUNT_1_BIT;
+
+  createSwapChain(*createInfo.support);
+  createImageViews();
+  createRenderPass();
+  if (useMsaa)
+    createColorResources();
+  createDepthResources();
+  createFramebuffers();
+}
+
+// A swap suface define how pixels are stored(RGB vs BRGA or linear vs sRGB)
+VkSurfaceFormatKHR
+Swapchain::chooseSwapSurfaceFormat(const SwapChainSupportDetails &support) {
+  for (uint32_t i = 0; i < support.formatCount; i++) {
+    if (support.formats[i].format == VK_FORMAT_B8G8R8A8_SRGB &&
+        support.formats[i].colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
+      return support.formats[i];
+    }
+  }
+
+  return support.formats[0];
+}
+
+// this specifies how to presnet the images to the screen (vsync or mailbox or
+// normal)
+VkPresentModeKHR
+Swapchain::chooseSwapPresentMode(const SwapChainSupportDetails &support) {
+  for (uint32_t i = 0; i < support.presentModeCount; i++) {
+    if (support.presentModes[i] == VK_PRESENT_MODE_MAILBOX_KHR) {
+      return support.presentModes[i];
+    }
+  }
+
+  return VK_PRESENT_MODE_FIFO_KHR; // always available
+}
+
+// Extent defines the resolution of the image
+// MacOS has a fixed extent while other windowing systems have a varible extent
+// which is clamped to the window bounds also High-DPI displays like Apple
+// Liquid Retina displays have to be configure in a sepreate way
+VkExtent2D Swapchain::chooseSwapExtent(const VkSurfaceCapabilitiesKHR &capabilities) {
+#ifdef __APPLE__
+  // MoltenVK on macOS (Retina-safe)
+  int width, height;
+  glfwGetFramebufferSize(window, &width, &height);
+
+  return {static_cast<uint32_t>(width), static_cast<uint32_t>(height)};
+#else
+  if (capabilities.currentExtent.width !=
+      std::numeric_limits<uint32_t>::max()) {
+    return capabilities.currentExtent;
+  }
+
+  // The surface does not have a fixed size and you must create it by yourself
+  int width, height;
+  glfwGetFramebufferSize(window, &width, &height);
+
+  VkExtent2D actualExtent = {static_cast<uint32_t>(width),
+                             static_cast<uint32_t>(height)};
+
+  actualExtent.width =
+      std::clamp(actualExtent.width, capabilities.minImageExtent.width,
+                 capabilities.maxImageExtent.width);
+  actualExtent.height =
+      std::clamp(actualExtent.height, capabilities.minImageExtent.height,
+                 capabilities.maxImageExtent.height);
+
+  return actualExtent;
+#endif
+}
+
+// In a swapchain we only use color images as that is all the is need to simply
+// draw on the screen Depth buffers and other stuff is handled in other places
+void Swapchain::createSwapChain(const SwapChainSupportDetails &support) {
+  std::cout << "Creating Swap Chain..." << std::endl;
+
+  VkSurfaceFormatKHR surfaceFormat = chooseSwapSurfaceFormat(support);
+  VkPresentModeKHR presentMode = chooseSwapPresentMode(support);
+  VkExtent2D extent = chooseSwapExtent(support.capabilities);
+
+  swapChainImageFormat = surfaceFormat.format;
+  swapChainExtent = extent;
+
+  // add one to allow triple buffering
+  uint32_t desiredImageCount = support.capabilities.minImageCount + 1;
+
+  // 0 is a special number meaning that there is not upper limit
+  if (support.capabilities.maxImageCount > 0 &&
+      desiredImageCount > support.capabilities.maxImageCount) {
+    desiredImageCount = support.capabilities.maxImageCount;
+  }
+  desiredImageCount = std::min<uint32_t>(desiredImageCount, MAX_SWAPCHAIN_IMAGES);
+
+  VkSwapchainCreateInfoKHR createInfo{};
+  createInfo.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
+  createInfo.surface = surface;
+
+  // ---- Image settings ----
+  createInfo.minImageCount = desiredImageCount;
+  createInfo.imageFormat = surfaceFormat.format;
+  createInfo.imageColorSpace = surfaceFormat.colorSpace;
+  createInfo.imageExtent = extent;
+  createInfo.imageArrayLayers = 1;
+  createInfo.imageUsage =
+      VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT; // for post VFX use
+                                           // VK_IMAGE_USAGE_TRANSFER_DST_BIT
+
+  // If not same then use concurrent which means that we dont have to worry
+  // about the manual ownership If same then use exclusive which is faster
+  uint32_t queueFamilyIndices[] = {vkContext.graphicsFamily,
+                                   vkContext.presentFamily};
+  if (vkContext.graphicsFamily != vkContext.presentFamily) {
+    createInfo.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
+    createInfo.queueFamilyIndexCount = 2;
+    createInfo.pQueueFamilyIndices = queueFamilyIndices;
+  } else {
+    createInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
+    createInfo.queueFamilyIndexCount = 0;     // Optional
+    createInfo.pQueueFamilyIndices = nullptr; // Optional
+  }
+
+  // We just use what the windowing system provides
+  createInfo.preTransform = support.capabilities.currentTransform;
+  createInfo.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+
+  createInfo.presentMode = presentMode;
+  createInfo.clipped = VK_TRUE; // don't care about the pixels not on screen
+  createInfo.oldSwapchain = VK_NULL_HANDLE; // later stuff
+
+  if (vkCreateSwapchainKHR(vkContext.device, &createInfo, nullptr,
+                           &swapChain) != VK_SUCCESS) {
+    throw std::runtime_error("failed to create swap chain!");
+  }
+
+  // ---- Retrive the images ----
+  imageCount = MAX_SWAPCHAIN_IMAGES;
+  vkGetSwapchainImagesKHR(vkContext.device, swapChain, &imageCount,
+                          swapChainImages.data());
+}
+
+// Images views: VkImage is just raw memory. Image views provide the GPU with
+// all the neseccary context and information to present the data correctly
+void Swapchain::createImageViews() {
+  std::cout << "Creating Image Views..." << std::endl;
+
+  for (uint32_t i = 0; i < imageCount; i++) {
+    ImageViewCreateInfo viewInfo{};
+    viewInfo.image = swapChainImages[i];
+    viewInfo.format = swapChainImageFormat;
+    viewInfo.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+
+    swapChainImageViews[i] = utils::createImageView(vkContext, viewInfo);
+  }
+}
+
+// Render pass
+// It tells vulkan what attachment to use
+// How to use
+// Layout transitions
+//
+// attachment layout:
+//   0 -> color (msaa target when msaa is on, the swapchain image otherwise)
+//   1 -> depth
+//   2 -> resolve into the swapchain image (only when msaa is on)
+void Swapchain::createRenderPass() {
+  std::cout << "Creating Render Pass..." << std::endl;
+
+  VkAttachmentDescription colorAttachment{};
+  colorAttachment.format = swapChainImageFormat;
+  colorAttachment.samples = msaaSamples;
+  colorAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+  colorAttachment.storeOp =
+      useMsaa ? VK_ATTACHMENT_STORE_OP_DONT_CARE : VK_ATTACHMENT_STORE_OP_STORE;
+  colorAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+  colorAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+  colorAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+  colorAttachment.finalLayout = useMsaa
+                                    ? VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL
+                                    : VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+
+  VkAttachmentReference colorAttachmentRef{};
+  colorAttachmentRef.attachment = 0;
+  colorAttachmentRef.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+
+  VkAttachmentDescription depthAttachment{};
+  depthAttachment.format = VK_FORMAT_D32_SFLOAT;
+  depthAttachment.samples = msaaSamples;
+  depthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+  depthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+  depthAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+  depthAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+  depthAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+  depthAttachment.finalLayout =
+      VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
+  VkAttachmentReference depthAttachmentRef{};
+  depthAttachmentRef.attachment = 1;
+  depthAttachmentRef.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
+  VkAttachmentDescription colorAttachmentResolve{};
+  colorAttachmentResolve.format = swapChainImageFormat;
+  colorAttachmentResolve.samples = VK_SAMPLE_COUNT_1_BIT;
+  colorAttachmentResolve.loadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+  colorAttachmentResolve.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+  colorAttachmentResolve.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+  colorAttachmentResolve.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+  colorAttachmentResolve.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+  colorAttachmentResolve.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+
+  VkAttachmentReference colorAttachmentResolveRef{};
+  colorAttachmentResolveRef.attachment = 2;
+  colorAttachmentResolveRef.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+
+  VkSubpassDescription subpass{};
+  subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
+  subpass.colorAttachmentCount = 1;
+  subpass.pColorAttachments = &colorAttachmentRef;
+  subpass.pDepthStencilAttachment = &depthAttachmentRef;
+  subpass.pResolveAttachments = useMsaa ? &colorAttachmentResolveRef : nullptr;
+
+  std::array<VkAttachmentDescription, 3> attachments = {
+      colorAttachment, depthAttachment, colorAttachmentResolve};
+
+  VkSubpassDependency dependency{};
+  dependency.srcSubpass = VK_SUBPASS_EXTERNAL;
+  dependency.dstSubpass = 0;
+  dependency.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT |
+                            VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+  dependency.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT |
+                             VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+  dependency.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT |
+                            VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT;
+  dependency.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT |
+                             VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+
+  VkRenderPassCreateInfo renderPassInfo{};
+  renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
+  renderPassInfo.attachmentCount = useMsaa ? 3 : 2;
+  renderPassInfo.pAttachments = attachments.data();
+  renderPassInfo.subpassCount = 1;
+  renderPassInfo.pSubpasses = &subpass;
+  renderPassInfo.dependencyCount = 1;
+  renderPassInfo.pDependencies = &dependency;
+
+  if (vkCreateRenderPass(vkContext.device, &renderPassInfo, nullptr,
+                         &renderPass) != VK_SUCCESS) {
+    throw std::runtime_error("failed to create render pass!");
+  }
+}
+
+void Swapchain::createColorResources() {
+  ImageCreateInfo imageInfo{};
+  imageInfo.width = swapChainExtent.width;
+  imageInfo.height = swapChainExtent.height;
+  imageInfo.samples = msaaSamples;
+  imageInfo.format = swapChainImageFormat;
+  imageInfo.usage =
+      VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT | VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+  utils::createImage(vkContext, imageInfo, colorImage, colorImageMemory);
+
+  ImageViewCreateInfo viewInfo{};
+  viewInfo.image = colorImage;
+  viewInfo.format = swapChainImageFormat;
+  viewInfo.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+  colorImageView = utils::createImageView(vkContext, viewInfo);
+}
+
+void Swapchain::createDepthResources() {
+  std::cout << "Creating Depth Resources..." << std::endl;
+
+  ImageCreateInfo imageInfo{};
+  imageInfo.width = swapChainExtent.width;
+  imageInfo.height = swapChainExtent.height;
+  imageInfo.samples = msaaSamples;
+  imageInfo.format = VK_FORMAT_D32_SFLOAT;
+  imageInfo.usage = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
+  utils::createImage(vkContext, imageInfo, depthImage, depthImageMemory);
+
+  ImageViewCreateInfo viewInfo{};
+  viewInfo.image = depthImage;
+  viewInfo.format = VK_FORMAT_D32_SFLOAT;
+  viewInfo.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
+  depthImageView = utils::createImageView(vkContext, viewInfo);
+}
+
+// ----creating framebuffers----
+void Swapchain::createFramebuffers() {
+  std::cout << "Creating Framebuffers..." << std::endl;
+
+  for (uint32_t i = 0; i < imageCount; i++) {
+    std::array<VkImageView, 3> attachments{};
+    uint32_t attachmentCount = 0;
+
+    if (useMsaa) {
+      attachments = {colorImageView, depthImageView, swapChainImageViews[i]};
+      attachmentCount = 3;
+    } else {
+      attachments = {swapChainImageViews[i], depthImageView, VK_NULL_HANDLE};
+      attachmentCount = 2;
+    }
+
+    VkFramebufferCreateInfo framebufferInfo{};
+    framebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+    framebufferInfo.renderPass = renderPass;
+    framebufferInfo.attachmentCount = attachmentCount;
+    framebufferInfo.pAttachments = attachments.data();
+    framebufferInfo.width = swapChainExtent.width;
+    framebufferInfo.height = swapChainExtent.height;
+    framebufferInfo.layers = 1;
+
+    if (vkCreateFramebuffer(vkContext.device, &framebufferInfo, nullptr,
+                            &swapChainFramebuffers[i]) != VK_SUCCESS) {
+      throw std::runtime_error("failed to create framebuffer");
+    }
+  }
+}
+
+void Swapchain::cleanup() {
+  for (uint32_t i = 0; i < imageCount; i++) {
+    vkDestroyFramebuffer(vkContext.device, swapChainFramebuffers[i], nullptr);
+  }
+
+  vkDestroyRenderPass(vkContext.device, renderPass, nullptr);
+
+  if (useMsaa) {
+    vkDestroyImageView(vkContext.device, colorImageView, nullptr);
+    vkDestroyImage(vkContext.device, colorImage, nullptr);
+    vkFreeMemory(vkContext.device, colorImageMemory, nullptr);
+  }
+
+  vkDestroyImageView(vkContext.device, depthImageView, nullptr);
+  vkDestroyImage(vkContext.device, depthImage, nullptr);
+  vkFreeMemory(vkContext.device, depthImageMemory, nullptr);
+
+  for (uint32_t i = 0; i < imageCount; i++) {
+    vkDestroyImageView(vkContext.device, swapChainImageViews[i], nullptr);
+  }
+
+  vkDestroySwapchainKHR(vkContext.device, swapChain, nullptr);
+}
+
+Swapchain::~Swapchain() {}
+
+===== ./Swapchain.h =====
+#pragma once
+#include "PassInfo.hpp"
+
+// swapchain + image views + render pass + msaa color / depth resources +
+// framebuffers
+// TODO: recreation on resize (window is non-resizable for now)
+class Swapchain {
+private:
+  VulkanContext vkContext{};
+  GLFWwindow *window{nullptr};
+  VkSurfaceKHR surface{};
+
+  VkSwapchainKHR swapChain{};
+  std::array<VkImage, MAX_SWAPCHAIN_IMAGES> swapChainImages{};
+  std::array<VkImageView, MAX_SWAPCHAIN_IMAGES> swapChainImageViews{};
+  std::array<VkFramebuffer, MAX_SWAPCHAIN_IMAGES> swapChainFramebuffers{};
+  uint32_t imageCount{0};
+  VkFormat swapChainImageFormat{};
+  VkExtent2D swapChainExtent{};
+
+  VkRenderPass renderPass{};
+
+  VkSampleCountFlagBits msaaSamples{VK_SAMPLE_COUNT_1_BIT};
+  bool useMsaa{false};
+
+  VkImage colorImage{};
+  VkDeviceMemory colorImageMemory{};
+  VkImageView colorImageView{};
+
+  VkImage depthImage{};
+  VkDeviceMemory depthImageMemory{};
+  VkImageView depthImageView{};
+
+  VkSurfaceFormatKHR chooseSwapSurfaceFormat(
+      const SwapChainSupportDetails &support);
+  VkPresentModeKHR chooseSwapPresentMode(const SwapChainSupportDetails &support);
+  VkExtent2D chooseSwapExtent(const VkSurfaceCapabilitiesKHR &capabilities);
+
+  void createSwapChain(const SwapChainSupportDetails &support);
+  void createImageViews();
+  void createRenderPass();
+  void createColorResources();
+  void createDepthResources();
+  void createFramebuffers();
+
+public:
+  Swapchain();
+
+  void init(const SwapchainCreateInfo &createInfo);
+
+  VkSwapchainKHR getSwapChain() { return swapChain; }
+  VkRenderPass getRenderPass() { return renderPass; }
+  VkExtent2D &getExtent() { return swapChainExtent; }
+  VkFormat getImageFormat() { return swapChainImageFormat; }
+  uint32_t getImageCount() { return imageCount; }
+  VkFramebuffer getFramebuffer(uint32_t idx) {
+    return swapChainFramebuffers[idx];
+  }
+  VkSampleCountFlagBits getMsaaSamples() { return msaaSamples; }
+
+  void cleanup();
+  ~Swapchain();
+};
+
+===== ./Textures.cxx =====
+#include "Textures.hpp"
+#include <cstring>
+#include <stdexcept>
+#include <string>
+
+#define STB_IMAGE_IMPLEMENTATION
+#include "include/stb-master/stb_image.h"
+
+Texture::Texture() {}
+
+void Texture::init(const TextureCreateInfo &createInfo) {
+  vkContext = createInfo.vkContext;
+  width = createInfo.width;
+  height = createInfo.height;
+  layerCount = createInfo.layerCount;
+  bytesPerPixel = createInfo.bytesPerPixel;
+  format = createInfo.format;
+
+  if (layerCount < createInfo.paths.size())
+    layerCount = static_cast<uint32_t>(createInfo.paths.size());
+
+  if (!createInfo.paths.empty() && bytesPerPixel != 4)
+    throw std::runtime_error("Texture: loading from files needs 4 bytes/pixel");
+
+  // size from the first valid file
+  if (!createInfo.paths.empty() && (width == 0 || height == 0)) {
+    for (const char *path : createInfo.paths) {
+      int w, h, c;
+      if (path != nullptr && stbi_info(path, &w, &h, &c)) {
+        width = static_cast<uint32_t>(w);
+        height = static_cast<uint32_t>(h);
+        break;
+      }
+    }
+  }
+
+  if (width == 0 || height == 0)
+    throw std::runtime_error("Texture: invalid size");
+
+  createImage(createInfo);
+  createStagingBuffer();
+  createSampler(createInfo.filter);
+
+  if (createInfo.paths.empty()) {
+    memset(stagingBuffer.mapped, 0, static_cast<size_t>(stagingBuffer.size));
+  } else {
+    uploadFromFiles(createInfo.paths);
+  }
+}
+
+void Texture::createImage(const TextureCreateInfo &createInfo) {
+  ImageCreateInfo imageInfo{};
+  imageInfo.width = width;
+  imageInfo.height = height;
+  imageInfo.arrayLayers = layerCount;
+  imageInfo.format = format;
+  imageInfo.usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
+  utils::createImage(vkContext, imageInfo, textureImage, textureImageMemory);
+
+  ImageViewCreateInfo viewInfo{};
+  viewInfo.image = textureImage;
+  viewInfo.viewType =
+      createInfo.isArray ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D;
+  viewInfo.format = format;
+  viewInfo.layerCount = layerCount;
+  viewInfo.components = createInfo.components;
+  textureImageView = utils::createImageView(vkContext, viewInfo);
+}
+
+void Texture::createStagingBuffer() {
+  BufferCreateInfo bufferInfo{};
+  bufferInfo.size = static_cast<VkDeviceSize>(width) * height * bytesPerPixel *
+                    layerCount;
+  bufferInfo.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
+  bufferInfo.properties =
+      VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+  bufferInfo.persistentMap = true;
+  utils::createBuffer(vkContext, bufferInfo, stagingBuffer);
+}
+
+void Texture::createSampler(VkFilter filter) {
+  VkSamplerCreateInfo samplerInfo{};
+  samplerInfo.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
+  samplerInfo.magFilter = filter;
+  samplerInfo.minFilter = filter;
+
+  samplerInfo.addressModeU = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+  samplerInfo.addressModeV = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+  samplerInfo.addressModeW = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+
+  samplerInfo.anisotropyEnable = VK_FALSE;
+  samplerInfo.maxAnisotropy = 1.f;
+
+  // NO mipmaps (TODO: add them back when needed)
+  samplerInfo.mipmapMode = VK_SAMPLER_MIPMAP_MODE_NEAREST;
+  samplerInfo.minLod = 0.0f;
+  samplerInfo.maxLod = 0.0f;
+
+  samplerInfo.borderColor = VK_BORDER_COLOR_INT_OPAQUE_BLACK;
+  samplerInfo.unnormalizedCoordinates = VK_FALSE;
+  samplerInfo.compareEnable = VK_FALSE;
+  samplerInfo.compareOp = VK_COMPARE_OP_ALWAYS;
+
+  if (vkCreateSampler(vkContext.device, &samplerInfo, nullptr,
+                      &textureSampler) != VK_SUCCESS) {
+    throw std::runtime_error("failed to create texture sampler!");
+  }
+}
+
+// bright pink so untextured stuff is easy to spot
+void Texture::fillMissingLayer(unsigned char *dst) {
+  for (uint32_t i = 0; i < width * height; i++) {
+    dst[i * 4 + 0] = 255;
+    dst[i * 4 + 1] = 0;
+    dst[i * 4 + 2] = 255;
+    dst[i * 4 + 3] = 255;
+  }
+}
+
+void Texture::uploadFromFiles(std::span<const char *const> paths) {
+  const size_t layerSize = static_cast<size_t>(width) * height * bytesPerPixel;
+  unsigned char *base = static_cast<unsigned char *>(stagingBuffer.mapped);
+
+  for (uint32_t i = 0; i < layerCount; i++) {
+    unsigned char *dst = base + i * layerSize;
+
+    if (i >= paths.size() || paths[i] == nullptr) {
+      fillMissingLayer(dst);
+      continue;
+    }
+
+    int texWidth, texHeight, texChannels;
+    stbi_uc *pixels = stbi_load(paths[i], &texWidth, &texHeight, &texChannels,
+                                STBI_rgb_alpha);
+
+    if (!pixels)
+      throw std::runtime_error(std::string("Failed to load image: ") + paths[i]);
+
+    if (static_cast<uint32_t>(texWidth) != width ||
+        static_cast<uint32_t>(texHeight) != height) {
+      stbi_image_free(pixels);
+      throw std::runtime_error(std::string("Image size mismatch: ") + paths[i]);
+    }
+
+    memcpy(dst, pixels, layerSize);
+    stbi_image_free(pixels);
+  }
+
+  submitUpload();
+}
+
+// staging buffer -> image, leaves the image in SHADER_READ_ONLY_OPTIMAL
+// the staging buffer is destroyed afterwards
+void Texture::submitUpload() {
+  ImageTransitionInfo transitionInfo{};
+  transitionInfo.image = textureImage;
+  transitionInfo.layerCount = layerCount;
+
+  transitionInfo.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+  transitionInfo.newLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+  utils::transitionImageLayout(vkContext, transitionInfo);
+
+  utils::copyBufferToImage(vkContext, stagingBuffer.buffer, textureImage, width,
+                           height, layerCount);
+
+  transitionInfo.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+  transitionInfo.newLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+  utils::transitionImageLayout(vkContext, transitionInfo);
+
+  utils::destroyBuffer(vkContext, stagingBuffer);
+}
+
+void Texture::cleanup() {
+  utils::destroyBuffer(vkContext, stagingBuffer); // no-op after submitUpload
+
+  if (textureSampler != VK_NULL_HANDLE) {
+    vkDestroySampler(vkContext.device, textureSampler, nullptr);
+    textureSampler = VK_NULL_HANDLE;
+  }
+
+  if (textureImageView != VK_NULL_HANDLE) {
+    vkDestroyImageView(vkContext.device, textureImageView, nullptr);
+    textureImageView = VK_NULL_HANDLE;
+  }
+
+  if (textureImage != VK_NULL_HANDLE) {
+    vkDestroyImage(vkContext.device, textureImage, nullptr);
+    textureImage = VK_NULL_HANDLE;
+  }
+
+  if (textureImageMemory != VK_NULL_HANDLE) {
+    vkFreeMemory(vkContext.device, textureImageMemory, nullptr);
+    textureImageMemory = VK_NULL_HANDLE;
+  }
+}
+
+Texture::~Texture() {}
+
+===== ./Textures.hpp =====
+#ifndef TEXTURES_HPP
+#define TEXTURES_HPP
+
+#include "PassInfo.hpp"
+#include "utils.h"
+
+// One class for 2D textures and 2D texture arrays.
+//
+//  * from files   : set createInfo.paths, init() does everything
+//  * filled by you: leave createInfo.paths empty, write pixels through
+//                   getUploadPointer() and then call submitUpload()
+//
+// layers are stored tightly packed one after another in the staging buffer
+class Texture {
+private:
+  VulkanContext vkContext{};
+
+  uint32_t width{0};
+  uint32_t height{0};
+  uint32_t layerCount{1};
+  uint32_t bytesPerPixel{4};
+  VkFormat format{VK_FORMAT_R8G8B8A8_SRGB};
+
+  VkImage textureImage{};
+  VkDeviceMemory textureImageMemory{};
+  VkImageView textureImageView{};
+  VkSampler textureSampler{};
+
+  utils::Buffer stagingBuffer{};
+
+  void createImage(const TextureCreateInfo &createInfo);
+  void createStagingBuffer();
+  void createSampler(VkFilter filter);
+
+  void fillMissingLayer(unsigned char *dst);
+  void uploadFromFiles(std::span<const char *const> paths);
+
+public:
+  Texture();
+
+  void init(const TextureCreateInfo &createInfo);
+
+  // valid between init() and submitUpload()
+  void *getUploadPointer() { return stagingBuffer.mapped; }
+  void submitUpload();
+
+  VkImageView getImageView() { return textureImageView; }
+  VkSampler getSampler() { return textureSampler; }
+  uint32_t getWidth() { return width; }
+  uint32_t getHeight() { return height; }
+
+  void cleanup();
+  ~Texture();
+};
+
+#endif
+
+===== ./utils.cxx =====
+#include "utils.h"
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+
+uint32_t utils::findMemoryType(const VulkanContext &vkContext,
+                               uint32_t typeFilter,
+                               VkMemoryPropertyFlags properties) {
+  VkPhysicalDeviceMemoryProperties memProperties;
+  vkGetPhysicalDeviceMemoryProperties(vkContext.physicalDevice, &memProperties);
+
+  for (uint32_t i = 0; i < memProperties.memoryTypeCount; i++) {
+    if ((typeFilter & (1 << i)) && (memProperties.memoryTypes[i].propertyFlags &
+                                    properties) == properties) {
+      return i;
+    }
+  }
+
+  throw std::runtime_error("failed to find suitable memory type!");
+}
+
+void utils::createBuffer(const VulkanContext &vkContext,
+                         const BufferCreateInfo &createInfo, Buffer &buffer) {
+  VkBufferCreateInfo bufferInfo{};
+  bufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+  bufferInfo.size = createInfo.size;
+  bufferInfo.usage = createInfo.usage;
+  bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+
+  if (vkCreateBuffer(vkContext.device, &bufferInfo, nullptr, &buffer.buffer) !=
+      VK_SUCCESS) {
+    throw std::runtime_error("failed to create buffer!");
+  }
+
+  VkMemoryRequirements memRequirements;
+  vkGetBufferMemoryRequirements(vkContext.device, buffer.buffer,
+                                &memRequirements);
+
+  VkMemoryAllocateInfo allocInfo{};
+  allocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+  allocInfo.allocationSize = memRequirements.size;
+  allocInfo.memoryTypeIndex = findMemoryType(
+      vkContext, memRequirements.memoryTypeBits, createInfo.properties);
+
+  if (vkAllocateMemory(vkContext.device, &allocInfo, nullptr, &buffer.memory) !=
+      VK_SUCCESS) {
+    throw std::runtime_error("failed to allocate buffer memory!");
+  }
+
+  vkBindBufferMemory(vkContext.device, buffer.buffer, buffer.memory, 0);
+
+  buffer.size = createInfo.size;
+  buffer.mapped = nullptr;
+
+  if (createInfo.persistentMap) {
+    vkMapMemory(vkContext.device, buffer.memory, 0, createInfo.size, 0,
+                &buffer.mapped);
+  }
+}
+
+void utils::destroyBuffer(const VulkanContext &vkContext, Buffer &buffer) {
+  if (buffer.mapped != nullptr)
+    vkUnmapMemory(vkContext.device, buffer.memory);
+
+  if (buffer.buffer != VK_NULL_HANDLE)
+    vkDestroyBuffer(vkContext.device, buffer.buffer, nullptr);
+
+  if (buffer.memory != VK_NULL_HANDLE)
+    vkFreeMemory(vkContext.device, buffer.memory, nullptr);
+
+  buffer = {};
+}
+
+VkCommandBuffer utils::beginSingleTimeCommands(const VulkanContext &vkContext) {
+  VkCommandBufferAllocateInfo allocInfo{};
+  allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+  allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+  allocInfo.commandPool = vkContext.commandPool;
+  allocInfo.commandBufferCount = 1;
+
+  VkCommandBuffer commandBuffer;
+  vkAllocateCommandBuffers(vkContext.device, &allocInfo, &commandBuffer);
+
+  VkCommandBufferBeginInfo beginInfo{};
+  beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+  beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+
+  vkBeginCommandBuffer(commandBuffer, &beginInfo);
+
+  return commandBuffer;
+}
+
+void utils::endSingleTimeCommands(const VulkanContext &vkContext,
+                                  VkCommandBuffer commandBuffer) {
+  vkEndCommandBuffer(commandBuffer);
+
+  VkSubmitInfo submitInfo{};
+  submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+  submitInfo.commandBufferCount = 1;
+  submitInfo.pCommandBuffers = &commandBuffer;
+
+  vkQueueSubmit(vkContext.graphicsQueue, 1, &submitInfo, VK_NULL_HANDLE);
+  vkQueueWaitIdle(vkContext.graphicsQueue);
+
+  vkFreeCommandBuffers(vkContext.device, vkContext.commandPool, 1,
+                       &commandBuffer);
+}
+
+void utils::copyBuffer(const VulkanContext &vkContext, VkBuffer srcBuffer,
+                       VkBuffer dstBuffer, VkDeviceSize size) {
+  VkCommandBuffer commandBuffer = beginSingleTimeCommands(vkContext);
+
+  VkBufferCopy copyRegion{};
+  copyRegion.size = size;
+  vkCmdCopyBuffer(commandBuffer, srcBuffer, dstBuffer, 1, &copyRegion);
+
+  endSingleTimeCommands(vkContext, commandBuffer);
+}
+
+void utils::createImage(const VulkanContext &vkContext,
+                        const ImageCreateInfo &createInfo, VkImage &image,
+                        VkDeviceMemory &imageMemory) {
+  VkImageCreateInfo imageInfo{};
+  imageInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+  imageInfo.imageType = VK_IMAGE_TYPE_2D;
+  imageInfo.extent = {createInfo.width, createInfo.height, 1};
+  imageInfo.mipLevels = createInfo.mipLevels;
+  imageInfo.arrayLayers = createInfo.arrayLayers;
+  imageInfo.format = createInfo.format;
+  imageInfo.tiling = createInfo.tiling;
+  imageInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+  imageInfo.usage = createInfo.usage;
+  imageInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+  imageInfo.samples = createInfo.samples;
+
+  if (vkCreateImage(vkContext.device, &imageInfo, nullptr, &image) !=
+      VK_SUCCESS) {
+    throw std::runtime_error("failed to create image");
+  }
+
+  VkMemoryRequirements memRequirements;
+  vkGetImageMemoryRequirements(vkContext.device, image, &memRequirements);
+
+  VkMemoryAllocateInfo allocInfo{};
+  allocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+  allocInfo.allocationSize = memRequirements.size;
+  allocInfo.memoryTypeIndex = findMemoryType(
+      vkContext, memRequirements.memoryTypeBits, createInfo.properties);
+
+  if (vkAllocateMemory(vkContext.device, &allocInfo, nullptr, &imageMemory) !=
+      VK_SUCCESS) {
+    throw std::runtime_error("Failed to allocate image memory");
+  }
+
+  vkBindImageMemory(vkContext.device, image, imageMemory, 0);
+}
+
+VkImageView utils::createImageView(const VulkanContext &vkContext,
+                                   const ImageViewCreateInfo &createInfo) {
+  VkImageViewCreateInfo viewInfo{};
+  viewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+  viewInfo.image = createInfo.image;
+  viewInfo.viewType = createInfo.viewType;
+  viewInfo.format = createInfo.format;
+  viewInfo.components = createInfo.components;
+  viewInfo.subresourceRange.aspectMask = createInfo.aspectMask;
+  viewInfo.subresourceRange.baseMipLevel = 0;
+  viewInfo.subresourceRange.levelCount = createInfo.mipLevels;
+  viewInfo.subresourceRange.baseArrayLayer = 0;
+  viewInfo.subresourceRange.layerCount = createInfo.layerCount;
+
+  VkImageView imageView;
+  if (vkCreateImageView(vkContext.device, &viewInfo, nullptr, &imageView) !=
+      VK_SUCCESS) {
+    throw std::runtime_error("failed to create image view!");
+  }
+
+  return imageView;
+}
+
+// before copying the buffer to the image we need to set it into the right
+// layout
+void utils::transitionImageLayout(const VulkanContext &vkContext,
+                                  const ImageTransitionInfo &transitionInfo) {
+  VkCommandBuffer commandBuffer = beginSingleTimeCommands(vkContext);
+
+  VkImageMemoryBarrier barrier{};
+  barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+  barrier.oldLayout = transitionInfo.oldLayout;
+  barrier.newLayout = transitionInfo.newLayout;
+
+  // We are not transfering queue family ownership rn!!!
+  barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+  barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+
+  barrier.image = transitionInfo.image;
+  barrier.subresourceRange.aspectMask = transitionInfo.aspectMask;
+  barrier.subresourceRange.baseMipLevel = 0;
+  barrier.subresourceRange.levelCount = transitionInfo.mipLevels;
+  barrier.subresourceRange.baseArrayLayer = 0;
+  barrier.subresourceRange.layerCount = transitionInfo.layerCount;
+
+  VkPipelineStageFlags sourceStage;
+  VkPipelineStageFlags destinationStage;
+
+  if (transitionInfo.oldLayout == VK_IMAGE_LAYOUT_UNDEFINED &&
+      transitionInfo.newLayout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL) {
+    barrier.srcAccessMask = 0;
+    barrier.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+
+    sourceStage = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
+    destinationStage = VK_PIPELINE_STAGE_TRANSFER_BIT;
+  } else if (transitionInfo.oldLayout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL &&
+             transitionInfo.newLayout ==
+                 VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL) {
+    barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+    barrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
+
+    sourceStage = VK_PIPELINE_STAGE_TRANSFER_BIT;
+    destinationStage = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
+  } else {
+    throw std::invalid_argument("unsupported layout transition!");
+  }
+
+  vkCmdPipelineBarrier(commandBuffer, sourceStage, destinationStage, 0, 0,
+                       nullptr, 0, nullptr, 1, &barrier);
+
+  endSingleTimeCommands(vkContext, commandBuffer);
+}
+
+// the buffer is expected to hold the layers one after another, tightly packed
+void utils::copyBufferToImage(const VulkanContext &vkContext, VkBuffer buffer,
+                              VkImage image, uint32_t width, uint32_t height,
+                              uint32_t layerCount) {
+  VkCommandBuffer commandBuffer = beginSingleTimeCommands(vkContext);
+
+  VkBufferImageCopy region{};
+  region.bufferOffset = 0;
+  region.bufferRowLength = 0;
+  region.bufferImageHeight = 0;
+
+  region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+  region.imageSubresource.mipLevel = 0;
+  region.imageSubresource.baseArrayLayer = 0;
+  region.imageSubresource.layerCount = layerCount;
+
+  region.imageOffset = {0, 0, 0};
+  region.imageExtent = {width, height, 1};
+
+  vkCmdCopyBufferToImage(commandBuffer, buffer, image,
+                         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
+
+  endSingleTimeCommands(vkContext, commandBuffer);
+}
+
+std::vector<char> utils::readFile(const char *filename) {
+  std::ifstream file(filename, std::ios::ate | std::ios::binary);
+
+  if (!file.is_open()) {
+    std::cout << "File: " << filename << std::endl;
+    throw std::runtime_error("Failed to open file");
+  }
+
+  size_t fileSize = (size_t)file.tellg();
+  std::vector<char> buffer(fileSize);
+
+  file.seekg(0);
+  file.read(buffer.data(), fileSize);
+
+  file.close();
+  return buffer;
+}
+
+===== ./utils.h =====
+#pragma once
+#include "PassInfo.hpp"
+#include <vector>
+
+namespace utils {
+
+struct Buffer {
+  VkBuffer buffer{VK_NULL_HANDLE};
+  VkDeviceMemory memory{VK_NULL_HANDLE};
+  VkDeviceSize size{0}; // capacity in bytes
+  void *mapped{nullptr};
+};
+
+uint32_t findMemoryType(const VulkanContext &vkContext, uint32_t typeFilter,
+                        VkMemoryPropertyFlags properties);
+
+void createBuffer(const VulkanContext &vkContext,
+                  const BufferCreateInfo &createInfo, Buffer &buffer);
+void destroyBuffer(const VulkanContext &vkContext, Buffer &buffer);
+void copyBuffer(const VulkanContext &vkContext, VkBuffer srcBuffer,
+                VkBuffer dstBuffer, VkDeviceSize size);
+
+void createImage(const VulkanContext &vkContext,
+                 const ImageCreateInfo &createInfo, VkImage &image,
+                 VkDeviceMemory &imageMemory);
+VkImageView createImageView(const VulkanContext &vkContext,
+                            const ImageViewCreateInfo &createInfo);
+void transitionImageLayout(const VulkanContext &vkContext,
+                           const ImageTransitionInfo &transitionInfo);
+void copyBufferToImage(const VulkanContext &vkContext, VkBuffer buffer,
+                       VkImage image, uint32_t width, uint32_t height,
+                       uint32_t layerCount);
+
+VkCommandBuffer beginSingleTimeCommands(const VulkanContext &vkContext);
+void endSingleTimeCommands(const VulkanContext &vkContext,
+                           VkCommandBuffer commandBuffer);
+
+std::vector<char> readFile(const char *filename);
+
+} // namespace utils
+
+===== ./Vertex.cxx =====
+#include "Vertex.h"
+#include <cstddef>
+#include <vulkan/vulkan_core.h>
+
+// Telling vulkan how to pass data to the vertex shader once it's been uploaded
+// into the GPU
+VkVertexInputBindingDescription Vertex::getBindingDescription() {
+  VkVertexInputBindingDescription bindingDescription{};
+  bindingDescription.binding = 0; // binding index to zero
+  bindingDescription.stride = sizeof(Vertex);
+  bindingDescription.inputRate =
+      VK_VERTEX_INPUT_RATE_VERTEX; // advance to the next input per vertex
+
+  return bindingDescription;
+}
+
+std::array<VkVertexInputAttributeDescription, 4>
+Vertex::getAttributeDescriptions() {
+  std::array<VkVertexInputAttributeDescription, 4> attributeDescriptions{};
+  attributeDescriptions[0].binding = 0;
+  attributeDescriptions[0].location = 0; // layout(location = 0)
+  attributeDescriptions[0].format = VK_FORMAT_R32G32B32_SFLOAT; // vec3
+  attributeDescriptions[0].offset = offsetof(Vertex, pos);
+
+  attributeDescriptions[1].binding = 0;
+  attributeDescriptions[1].location = 1;
+  attributeDescriptions[1].format = VK_FORMAT_R32G32_SFLOAT; // vec2
+  attributeDescriptions[1].offset = offsetof(Vertex, texCoord);
+
+  attributeDescriptions[2].binding = 0;
+  attributeDescriptions[2].location = 2;
+  attributeDescriptions[2].format = VK_FORMAT_R32_SFLOAT;
+  attributeDescriptions[2].offset = offsetof(Vertex, layer);
+
+  attributeDescriptions[3].binding = 0;
+  attributeDescriptions[3].location = 3;
+  attributeDescriptions[3].format = VK_FORMAT_R32_SFLOAT;
+  attributeDescriptions[3].offset = offsetof(Vertex, brightness);
+
+  // Formats
+  //  float -> VK_FORMAT_R32_SFLOAT
+  //  vec2  -> VK_FORMAT_R32G32_SFLOAT
+  //  vec3  -> VK_FORMAT_R32G32B32_SFLOAT
+  //  vec4  -> VK_FORMAT_R32G32B32A32_SFLOAT
+  // ivec2  -> VK_FORMAT_R32G32_SINT
+  // uvec4  -> VK_FORMAT_R32G32B32A32_UINT
+
+  return attributeDescriptions;
+}
+
+VkVertexInputBindingDescription FontVertex::getBindingDescription() {
+  VkVertexInputBindingDescription bindingDescription{};
+  bindingDescription.binding = 0;
+  bindingDescription.stride = sizeof(FontVertex);
+  bindingDescription.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+
+  return bindingDescription;
+}
+
+std::array<VkVertexInputAttributeDescription, 2>
+FontVertex::getAttributeDescriptions() {
+  std::array<VkVertexInputAttributeDescription, 2> attributeDescriptions{};
+  attributeDescriptions[0].binding = 0;
+  attributeDescriptions[0].location = 0;
+  attributeDescriptions[0].format = VK_FORMAT_R32G32B32_SFLOAT; // vec3
+  attributeDescriptions[0].offset = offsetof(FontVertex, pos);
+
+  attributeDescriptions[1].binding = 0;
+  attributeDescriptions[1].location = 1;
+  attributeDescriptions[1].format = VK_FORMAT_R32G32_SFLOAT; // vec2
+  attributeDescriptions[1].offset = offsetof(FontVertex, uv);
+
+  return attributeDescriptions;
+}
+
+VkVertexInputBindingDescription RayVertex::getBindingDescription() {
+  VkVertexInputBindingDescription bindingDescription{};
+  bindingDescription.binding = 0;
+  bindingDescription.stride = sizeof(RayVertex);
+  bindingDescription.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+
+  return bindingDescription;
+}
+
+std::array<VkVertexInputAttributeDescription, 2>
+RayVertex::getAttributeDescriptions() {
+  std::array<VkVertexInputAttributeDescription, 2> attributeDescriptions{};
+
+  attributeDescriptions[0].binding = 0;
+  attributeDescriptions[0].location = 0;
+  attributeDescriptions[0].format = VK_FORMAT_R32G32B32_SFLOAT; // vec3
+  attributeDescriptions[0].offset = offsetof(RayVertex, pos);
+
+  attributeDescriptions[1].binding = 0;
+  attributeDescriptions[1].location = 1;
+  attributeDescriptions[1].format = VK_FORMAT_R32G32B32_SFLOAT; // vec3
+  attributeDescriptions[1].offset = offsetof(RayVertex, color);
+
+  return attributeDescriptions;
+}
+
+===== ./Vertex.h =====
+#pragma once
+#include "PassInfo.hpp"
+#include <array>
+
+struct Vertex {
+  glm::vec3 pos;
+  glm::vec2 texCoord;
+  float layer; // index into the block texture array
+  float brightness;
+
+  // Telling vulkan how to setup binding
+  // Struct 1/2
+  static VkVertexInputBindingDescription getBindingDescription();
+  // Struct 2/2
+  static std::array<VkVertexInputAttributeDescription, 4>
+  getAttributeDescriptions();
+
+  bool operator==(const Vertex &other) const {
+    return pos == other.pos && texCoord == other.texCoord &&
+           layer == other.layer && brightness == other.brightness;
+  }
+};
+
+struct FontVertex {
+  glm::vec3 pos;
+  glm::vec2 uv;
+
+  static VkVertexInputBindingDescription getBindingDescription();
+  static std::array<VkVertexInputAttributeDescription, 2>
+  getAttributeDescriptions();
+
+  bool operator==(const FontVertex &other) const {
+    return pos == other.pos && uv == other.uv;
+  }
+};
+
+struct RayVertex {
+  glm::vec3 pos;
+  glm::vec3 color;
+
+  static VkVertexInputBindingDescription getBindingDescription();
+  static std::array<VkVertexInputAttributeDescription, 2>
+  getAttributeDescriptions();
+
+  bool operator==(const RayVertex &other) const {
+    return pos == other.pos && color == other.color;
+  }
+};
+
+===== ./Window.cxx =====
+#include "Window.h"
+#include <iostream>
+#include <numeric>
+#include <stdexcept>
+
+Window::Window() {}
+
+void Window::init(const WindowCreateInfo &createInfo) {
+#ifdef GLFW_PLATFORM_X11
+  if (createInfo.forceX11)
+    glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
+#endif
+
+  if (!glfwInit())
+    throw std::runtime_error("failed to init glfw");
+
+  glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+  glfwWindowHint(GLFW_RESIZABLE, createInfo.resizable ? GLFW_TRUE : GLFW_FALSE);
+
+  window = glfwCreateWindow(createInfo.width, createInfo.height,
+                            createInfo.title, nullptr, nullptr);
+  if (!window)
+    throw std::runtime_error("failed to create window");
+
+  // center the window on the primary monitor
+  GLFWmonitor *monitor = glfwGetPrimaryMonitor();
+  const GLFWvidmode *mode = glfwGetVideoMode(monitor);
+
+  int monX, monY;
+  glfwGetMonitorPos(monitor, &monX, &monY);
+
+  glfwSetWindowPos(window, monX + (mode->width - createInfo.width) / 2,
+                   monY + (mode->height - createInfo.height) / 2);
+
+  if (createInfo.cursorDisabled)
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+
+  int w, h, fbw, fbh;
+  glfwGetWindowSize(window, &w, &h);
+  glfwGetFramebufferSize(window, &fbw, &fbh);
+  std::cout << "Window: " << w << "x" << h << "\n";
+  std::cout << "Framebuffer: " << fbw << "x" << fbh << "\n";
+
+  dimensions.fbw = fbw;
+  dimensions.fbh = fbh;
+  dimensions.ww = w;
+  dimensions.wh = h;
+
+  int g = std::gcd(dimensions.fbw, dimensions.fbh);
+
+  dimensions.cw = dimensions.fbw / g;
+  dimensions.ch = dimensions.fbh / g;
+}
+
+bool Window::shouldClose() { return glfwWindowShouldClose(window); }
+
+void Window::cleanup() {
+  if (window != nullptr) {
+    glfwDestroyWindow(window);
+    window = nullptr;
+  }
+  glfwTerminate();
+}
+
+Window::~Window() {}
+
+===== ./Window.h =====
+#pragma once
+#include "PassInfo.hpp"
+
+class Window {
+private:
+  GLFWwindow *window{nullptr};
+  ApplicationDimensions dimensions{};
+
+public:
+  Window();
+
+  void init(const WindowCreateInfo &createInfo);
+
+  bool shouldClose();
+  GLFWwindow *getHandle() { return window; }
+  const ApplicationDimensions &getDimensions() { return dimensions; }
+
+  void cleanup();
+  ~Window();
+};

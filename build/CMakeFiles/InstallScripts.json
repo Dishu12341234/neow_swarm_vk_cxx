@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/divyansh/starter/build/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

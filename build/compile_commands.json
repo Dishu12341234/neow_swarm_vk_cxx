@@ -1,0 +1,86 @@
+[
+{
+  "directory": "/home/divyansh/starter/build",
+  "command": "/usr/bin/c++  -I/home/divyansh/starter -isystem /usr/include/freetype2 -g -std=c++20 -Wall -o CMakeFiles/vulkos.dir/main.cxx.o -c /home/divyansh/starter/main.cxx",
+  "file": "/home/divyansh/starter/main.cxx",
+  "output": "CMakeFiles/vulkos.dir/main.cxx.o"
+},
+{
+  "directory": "/home/divyansh/starter/build",
+  "command": "/usr/bin/c++  -I/home/divyansh/starter -isystem /usr/include/freetype2 -g -std=c++20 -Wall -o CMakeFiles/vulkos.dir/Application.cxx.o -c /home/divyansh/starter/Application.cxx",
+  "file": "/home/divyansh/starter/Application.cxx",
+  "output": "CMakeFiles/vulkos.dir/Application.cxx.o"
+},
+{
+  "directory": "/home/divyansh/starter/build",
+  "command": "/usr/bin/c++  -I/home/divyansh/starter -isystem /usr/include/freetype2 -g -std=c++20 -Wall -o CMakeFiles/vulkos.dir/Camera.cxx.o -c /home/divyansh/starter/Camera.cxx",
+  "file": "/home/divyansh/starter/Camera.cxx",
+  "output": "CMakeFiles/vulkos.dir/Camera.cxx.o"
+},
+{
+  "directory": "/home/divyansh/starter/build",
+  "command": "/usr/bin/c++  -I/home/divyansh/starter -isystem /usr/include/freetype2 -g -std=c++20 -Wall -o CMakeFiles/vulkos.dir/Descriptors.cxx.o -c /home/divyansh/starter/Descriptors.cxx",
+  "file": "/home/divyansh/starter/Descriptors.cxx",
+  "output": "CMakeFiles/vulkos.dir/Descriptors.cxx.o"
+},
+{
+  "directory": "/home/divyansh/starter/build",
+  "command": "/usr/bin/c++  -I/home/divyansh/starter -isystem /usr/include/freetype2 -g -std=c++20 -Wall -o CMakeFiles/vulkos.dir/Device.cxx.o -c /home/divyansh/starter/Device.cxx",
+  "file": "/home/divyansh/starter/Device.cxx",
+  "output": "CMakeFiles/vulkos.dir/Device.cxx.o"
+},
+{
+  "directory": "/home/divyansh/starter/build",
+  "command": "/usr/bin/c++  -I/home/divyansh/starter -isystem /usr/include/freetype2 -g -std=c++20 -Wall -o CMakeFiles/vulkos.dir/Event.cxx.o -c /home/divyansh/starter/Event.cxx",
+  "file": "/home/divyansh/starter/Event.cxx",
+  "output": "CMakeFiles/vulkos.dir/Event.cxx.o"
+},
+{
+  "directory": "/home/divyansh/starter/build",
+  "command": "/usr/bin/c++  -I/home/divyansh/starter -isystem /usr/include/freetype2 -g -std=c++20 -Wall -o CMakeFiles/vulkos.dir/Fonts.cxx.o -c /home/divyansh/starter/Fonts.cxx",
+  "file": "/home/divyansh/starter/Fonts.cxx",
+  "output": "CMakeFiles/vulkos.dir/Fonts.cxx.o"
+},
+{
+  "directory": "/home/divyansh/starter/build",
+  "command": "/usr/bin/c++  -I/home/divyansh/starter -isystem /usr/include/freetype2 -g -std=c++20 -Wall -o CMakeFiles/vulkos.dir/GraphicsPipeline.cxx.o -c /home/divyansh/starter/GraphicsPipeline.cxx",
+  "file": "/home/divyansh/starter/GraphicsPipeline.cxx",
+  "output": "CMakeFiles/vulkos.dir/GraphicsPipeline.cxx.o"
+},
+{
+  "directory": "/home/divyansh/starter/build",
+  "command": "/usr/bin/c++  -I/home/divyansh/starter -isystem /usr/include/freetype2 -g -std=c++20 -Wall -o CMakeFiles/vulkos.dir/Mesh.cxx.o -c /home/divyansh/starter/Mesh.cxx",
+  "file": "/home/divyansh/starter/Mesh.cxx",
+  "output": "CMakeFiles/vulkos.dir/Mesh.cxx.o"
+},
+{
+  "directory": "/home/divyansh/starter/build",
+  "command": "/usr/bin/c++  -I/home/divyansh/starter -isystem /usr/include/freetype2 -g -std=c++20 -Wall -o CMakeFiles/vulkos.dir/Swapchain.cxx.o -c /home/divyansh/starter/Swapchain.cxx",
+  "file": "/home/divyansh/starter/Swapchain.cxx",
+  "output": "CMakeFiles/vulkos.dir/Swapchain.cxx.o"
+},
+{
+  "directory": "/home/divyansh/starter/build",
+  "command": "/usr/bin/c++  -I/home/divyansh/starter -isystem /usr/include/freetype2 -g -std=c++20 -Wall -o CMakeFiles/vulkos.dir/Textures.cxx.o -c /home/divyansh/starter/Textures.cxx",
+  "file": "/home/divyansh/starter/Textures.cxx",
+  "output": "CMakeFiles/vulkos.dir/Textures.cxx.o"
+},
+{
+  "directory": "/home/divyansh/starter/build",
+  "command": "/usr/bin/c++  -I/home/divyansh/starter -isystem /usr/include/freetype2 -g -std=c++20 -Wall -o CMakeFiles/vulkos.dir/utils.cxx.o -c /home/divyansh/starter/utils.cxx",
+  "file": "/home/divyansh/starter/utils.cxx",
+  "output": "CMakeFiles/vulkos.dir/utils.cxx.o"
+},
+{
+  "directory": "/home/divyansh/starter/build",
+  "command": "/usr/bin/c++  -I/home/divyansh/starter -isystem /usr/include/freetype2 -g -std=c++20 -Wall -o CMakeFiles/vulkos.dir/Vertex.cxx.o -c /home/divyansh/starter/Vertex.cxx",
+  "file": "/home/divyansh/starter/Vertex.cxx",
+  "output": "CMakeFiles/vulkos.dir/Vertex.cxx.o"
+},
+{
+  "directory": "/home/divyansh/starter/build",
+  "command": "/usr/bin/c++  -I/home/divyansh/starter -isystem /usr/include/freetype2 -g -std=c++20 -Wall -o CMakeFiles/vulkos.dir/Window.cxx.o -c /home/divyansh/starter/Window.cxx",
+  "file": "/home/divyansh/starter/Window.cxx",
+  "output": "CMakeFiles/vulkos.dir/Window.cxx.o"
+}
+]

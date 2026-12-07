@@ -1,0 +1,2725 @@
+
+---
+events:
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeDetermineSystem.cmake:12 (find_program)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_UNAME"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "uname"
+    candidate_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+      - "/bin/"
+    searched_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/uname"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/uname"
+      - "/home/divyansh/.local/share/mise/shims/uname"
+      - "/usr/share/omarchy/bin/uname"
+      - "/usr/local/sbin/uname"
+      - "/usr/local/bin/uname"
+    found: "/usr/bin/uname"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeDetermineSystem.cmake:220 (message)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      The system is: Linux - 7.3.0-7-1-ARCH - aarch64
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeUnixFindMake.cmake:5 (find_program)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_MAKE_PROGRAM"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "gmake"
+      - "make"
+      - "smake"
+    candidate_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+    searched_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/gmake"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/gmake"
+      - "/home/divyansh/.local/share/mise/shims/gmake"
+      - "/usr/share/omarchy/bin/gmake"
+      - "/usr/local/sbin/gmake"
+      - "/usr/local/bin/gmake"
+      - "/usr/bin/gmake"
+      - "/home/divyansh/.local/bin/gmake"
+      - "/usr/share/dotnet/gmake"
+      - "/home/divyansh/.dotnet/tools/gmake"
+      - "/usr/bin/site_perl/gmake"
+      - "/usr/bin/vendor_perl/gmake"
+      - "/usr/bin/core_perl/gmake"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/make"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/make"
+      - "/home/divyansh/.local/share/mise/shims/make"
+      - "/usr/share/omarchy/bin/make"
+      - "/usr/local/sbin/make"
+      - "/usr/local/bin/make"
+    found: "/usr/bin/make"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeDetermineCompiler.cmake:73 (find_program)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:69 (_cmake_find_compiler)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER"
+    description: "CXX compiler"
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "c++"
+      - "CC"
+      - "g++"
+      - "aCC"
+      - "cl"
+      - "bcc"
+      - "xlC"
+      - "icpx"
+      - "icx"
+      - "clang++"
+      - "dpclang++"
+    candidate_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+    searched_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/c++"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/c++"
+      - "/home/divyansh/.local/share/mise/shims/c++"
+      - "/usr/share/omarchy/bin/c++"
+      - "/usr/local/sbin/c++"
+      - "/usr/local/bin/c++"
+    found: "/usr/bin/c++"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeDetermineCompilerId.cmake:541 (find_file)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCompilerId.cmake:583 (CMAKE_DETERMINE_COMPILER_ID_WRITE)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCompilerId.cmake:8 (CMAKE_DETERMINE_COMPILER_ID_BUILD)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "file"
+    variable: "src_in"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "CMakeCXXCompilerId.cpp.in"
+    candidate_directories:
+      - "/usr/share/cmake/Modules/"
+    found: "/usr/share/cmake/Modules/CMakeCXXCompilerId.cpp.in"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:125 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
+      Compiler: /usr/bin/c++ 
+      Build flags: 
+      Id flags:  
+      
+      The output was:
+      0
+      
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "a.out"
+      
+      The CXX compiler identification is GNU, found in:
+        /home/divyansh/starter/build/CMakeFiles/4.5.1/CompilerIdCXX/a.out
+      
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_AR"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "ar"
+    candidate_directories:
+      - "/usr/bin/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+    found: "/usr/bin/ar"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_RANLIB"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "ranlib"
+    candidate_directories:
+      - "/usr/bin/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+    found: "/usr/bin/ranlib"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_STRIP"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "strip"
+    candidate_directories:
+      - "/usr/bin/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+    found: "/usr/bin/strip"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_LINKER"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "ld"
+    candidate_directories:
+      - "/usr/bin/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+    found: "/usr/bin/ld"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_NM"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "nm"
+    candidate_directories:
+      - "/usr/bin/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+    found: "/usr/bin/nm"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_OBJDUMP"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "objdump"
+    candidate_directories:
+      - "/usr/bin/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+    found: "/usr/bin/objdump"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_OBJCOPY"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "objcopy"
+    candidate_directories:
+      - "/usr/bin/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+    found: "/usr/bin/objcopy"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_READELF"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "readelf"
+    candidate_directories:
+      - "/usr/bin/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+    found: "/usr/bin/readelf"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_DLLTOOL"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "dlltool"
+    candidate_directories:
+      - "/usr/bin/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+    searched_directories:
+      - "/usr/bin/dlltool"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/dlltool"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/dlltool"
+      - "/home/divyansh/.local/share/mise/shims/dlltool"
+      - "/usr/share/omarchy/bin/dlltool"
+      - "/usr/local/sbin/dlltool"
+      - "/usr/local/bin/dlltool"
+      - "/home/divyansh/.local/bin/dlltool"
+      - "/usr/share/dotnet/dlltool"
+      - "/home/divyansh/.dotnet/tools/dlltool"
+      - "/usr/bin/site_perl/dlltool"
+      - "/usr/bin/vendor_perl/dlltool"
+      - "/usr/bin/core_perl/dlltool"
+    found: false
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_ADDR2LINE"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "addr2line"
+    candidate_directories:
+      - "/usr/bin/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+    found: "/usr/bin/addr2line"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeFindBinUtils.cmake:249 (find_program)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:207 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_TAPI"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "tapi"
+    candidate_directories:
+      - "/usr/bin/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+    searched_directories:
+      - "/usr/bin/tapi"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/tapi"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/tapi"
+      - "/home/divyansh/.local/share/mise/shims/tapi"
+      - "/usr/share/omarchy/bin/tapi"
+      - "/usr/local/sbin/tapi"
+      - "/usr/local/bin/tapi"
+      - "/home/divyansh/.local/bin/tapi"
+      - "/usr/share/dotnet/tapi"
+      - "/home/divyansh/.dotnet/tools/tapi"
+      - "/usr/bin/site_perl/tapi"
+      - "/usr/bin/vendor_perl/tapi"
+      - "/usr/bin/core_perl/tapi"
+    found: false
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/Compiler/GNU-FindBinUtils.cmake:18 (find_program)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:208 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER_AR"
+    description: "A wrapper around 'ar' adding the appropriate '--plugin' option for the GCC compiler"
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "gcc-ar-16.1"
+      - "gcc-ar-16"
+      - "gcc-ar16"
+      - "gcc-ar"
+    candidate_directories:
+      - "/usr/bin/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+    searched_directories:
+      - "/usr/bin/gcc-ar-16.1"
+      - "/usr/bin/gcc-ar-16"
+      - "/usr/bin/gcc-ar16"
+    found: "/usr/bin/gcc-ar"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/Compiler/GNU-FindBinUtils.cmake:33 (find_program)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCXXCompiler.cmake:208 (include)"
+      - "CMakeLists.txt:2 (project)"
+    mode: "program"
+    variable: "CMAKE_CXX_COMPILER_RANLIB"
+    description: "A wrapper around 'ranlib' adding the appropriate '--plugin' option for the GCC compiler"
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: false
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: false
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "gcc-ranlib-16.1"
+      - "gcc-ranlib-16"
+      - "gcc-ranlib16"
+      - "gcc-ranlib"
+    candidate_directories:
+      - "/usr/bin/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+    searched_directories:
+      - "/usr/bin/gcc-ranlib-16.1"
+      - "/usr/bin/gcc-ranlib-16"
+      - "/usr/bin/gcc-ranlib16"
+    found: "/usr/bin/gcc-ranlib"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:123 (try_compile)"
+      - "/usr/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    checks:
+      - "Detecting CXX compiler ABI info"
+    directories:
+      source: "/home/divyansh/starter/build/CMakeFiles/CMakeScratch/TryCompile-NJTFaJ"
+      binary: "/home/divyansh/starter/build/CMakeFiles/CMakeScratch/TryCompile-NJTFaJ"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: ""
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_CXX_SCAN_FOR_MODULES: "OFF"
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_EXE_LINKER_FLAGS: ""
+    buildResult:
+      variable: "CMAKE_CXX_ABI_COMPILED"
+      cached: false
+      stdout: |
+        Change Dir: '/home/divyansh/starter/build/CMakeFiles/CMakeScratch/TryCompile-NJTFaJ'
+        
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_3eeea/fast
+        /usr/bin/make  -f CMakeFiles/cmTC_3eeea.dir/build.make CMakeFiles/cmTC_3eeea.dir/build
+        make[1]: Entering directory '/home/divyansh/starter/build/CMakeFiles/CMakeScratch/TryCompile-NJTFaJ'
+        Building CXX object CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o
+        /usr/bin/c++   -v -o CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp
+        Using built-in specs.
+        COLLECT_GCC=/usr/bin/c++
+        Target: aarch64-unknown-linux-gnu
+        Configured with: /build/gcc/src/gcc/configure --enable-languages=c,c++,d,fortran,go,lto,m2,objc,obj-c++,rust,cobol --enable-bootstrap --prefix=/usr --libdir=/usr/lib --libexecdir=/usr/lib --mandir=/usr/share/man --infodir=/usr/share/info --with-bugurl=https://github.com/archlinuxarm/PKGBUILDs/issues --with-linker-hash-style=gnu --with-system-zlib --enable-checking=release --enable-clocale=gnu --enable-default-pie --enable-default-ssp --enable-gnu-indirect-function --enable-gnu-unique-object --enable-libstdcxx-backtrace --enable-linker-build-id --enable-lto --enable-plugin --enable-shared --enable-threads=posix --disable-libssp --disable-libstdcxx-pch --disable-multilib --disable-werror --disable-fixincludes --host=aarch64-unknown-linux-gnu --build=aarch64-unknown-linux-gnu --with-arch=armv8-a
+        Thread model: posix
+        Supported LTO compression algorithms: zlib zstd
+        gcc version 16.1.1 20260430 (GCC) 
+        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-march=armv8-a' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_3eeea.dir/'
+         /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/cc1plus -quiet -v -D_GNU_SOURCE /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles/cmTC_3eeea.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -march=armv8-a -mlittle-endian -mabi=lp64 -version -o /tmp/ccAVhUha.s
+        GNU C++20 (GCC) version 16.1.1 20260430 (aarch64-unknown-linux-gnu)
+        	compiled by GNU C version 16.1.1 20260430, GMP version 6.3.0, MPFR version 4.2.2, MPC version 1.4.1, isl version isl-0.28-GMP
+        
+        GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072
+        ignoring nonexistent directory "/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/include-fixed"
+        ignoring nonexistent directory "/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../aarch64-unknown-linux-gnu/include"
+        #include "..." search starts here:
+        #include <...> search starts here:
+         /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../include/c++/16.1.1
+         /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../include/c++/16.1.1/aarch64-unknown-linux-gnu
+         /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../include/c++/16.1.1/backward
+         /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/include
+         /usr/local/include
+         /usr/include
+        End of search list.
+        Compiler executable checksum: 1f26248e095c7eb0fd978f13625d2169
+        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-march=armv8-a' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_3eeea.dir/'
+         as -v -EL -march=armv8-a -mabi=lp64 -o CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o /tmp/ccAVhUha.s
+        GNU assembler version 2.46.0 (aarch64-unknown-linux-gnu) using BFD version (GNU Binutils) 2.46.0
+        COMPILER_PATH=/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/:/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/:/usr/lib/gcc/aarch64-unknown-linux-gnu/:/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/:/usr/lib/gcc/aarch64-unknown-linux-gnu/
+        LIBRARY_PATH=/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/:/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/:/lib/../lib/:/usr/lib/../lib/:/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../:/lib/:/usr/lib/
+        COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-march=armv8-a' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.'
+        Linking CXX executable cmTC_3eeea
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_3eeea.dir/link.txt --verbose=1
+        Using built-in specs.
+        COLLECT_GCC=/usr/bin/c++
+        COLLECT_LTO_WRAPPER=/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/lto-wrapper
+        Target: aarch64-unknown-linux-gnu
+        Configured with: /build/gcc/src/gcc/configure --enable-languages=c,c++,d,fortran,go,lto,m2,objc,obj-c++,rust,cobol --enable-bootstrap --prefix=/usr --libdir=/usr/lib --libexecdir=/usr/lib --mandir=/usr/share/man --infodir=/usr/share/info --with-bugurl=https://github.com/archlinuxarm/PKGBUILDs/issues --with-linker-hash-style=gnu --with-system-zlib --enable-checking=release --enable-clocale=gnu --enable-default-pie --enable-default-ssp --enable-gnu-indirect-function --enable-gnu-unique-object --enable-libstdcxx-backtrace --enable-linker-build-id --enable-lto --enable-plugin --enable-shared --enable-threads=posix --disable-libssp --disable-libstdcxx-pch --disable-multilib --disable-werror --disable-fixincludes --host=aarch64-unknown-linux-gnu --build=aarch64-unknown-linux-gnu --with-arch=armv8-a
+        Thread model: posix
+        Supported LTO compression algorithms: zlib zstd
+        gcc version 16.1.1 20260430 (GCC) 
+        COMPILER_PATH=/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/:/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/:/usr/lib/gcc/aarch64-unknown-linux-gnu/:/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/:/usr/lib/gcc/aarch64-unknown-linux-gnu/
+        LIBRARY_PATH=/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/:/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/:/lib/../lib/:/usr/lib/../lib/:/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../:/lib/:/usr/lib/
+        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_3eeea' '-shared-libgcc' '-march=armv8-a' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'cmTC_3eeea.'
+         /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/collect2 -plugin /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/liblto_plugin.so -plugin-opt=/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/lto-wrapper -plugin-opt=-fresolution=/tmp/ccb4LEiO.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr --hash-style=gnu -dynamic-linker /lib/ld-linux-aarch64.so.1 -X -EL -maarch64linux -pie -o cmTC_3eeea /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/Scrt1.o /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/crti.o /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/crtbeginS.o -L/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1 -L/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib -L/lib/../lib -L/usr/lib/../lib -L/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/crtendS.o /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/crtn.o
+        collect2 version 16.1.1 20260430
+        /usr/bin/ld -plugin /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/liblto_plugin.so -plugin-opt=/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/lto-wrapper -plugin-opt=-fresolution=/tmp/ccb4LEiO.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr --hash-style=gnu -dynamic-linker /lib/ld-linux-aarch64.so.1 -X -EL -maarch64linux -pie -o cmTC_3eeea /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/Scrt1.o /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/crti.o /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/crtbeginS.o -L/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1 -L/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib -L/lib/../lib -L/usr/lib/../lib -L/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/crtendS.o /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/crtn.o
+        GNU ld (GNU Binutils) 2.46.0
+        COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_3eeea' '-shared-libgcc' '-march=armv8-a' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'cmTC_3eeea.'
+        /usr/bin/c++  -v -Wl,-v CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o -o cmTC_3eeea
+        make[1]: Leaving directory '/home/divyansh/starter/build/CMakeFiles/CMakeScratch/TryCompile-NJTFaJ'
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:255 (message)"
+      - "/usr/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Parsed CXX implicit include dir info: rv=done
+        found start of include info
+        found start of implicit include info
+          add: [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../include/c++/16.1.1]
+          add: [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../include/c++/16.1.1/aarch64-unknown-linux-gnu]
+          add: [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../include/c++/16.1.1/backward]
+          add: [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/include]
+          add: [/usr/local/include]
+          add: [/usr/include]
+        end of search list found
+        collapse include dir [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../include/c++/16.1.1] ==> [/usr/include/c++/16.1.1]
+        collapse include dir [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../include/c++/16.1.1/aarch64-unknown-linux-gnu] ==> [/usr/include/c++/16.1.1/aarch64-unknown-linux-gnu]
+        collapse include dir [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../include/c++/16.1.1/backward] ==> [/usr/include/c++/16.1.1/backward]
+        collapse include dir [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/include] ==> [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/include]
+        collapse include dir [/usr/local/include] ==> [/usr/local/include]
+        collapse include dir [/usr/include] ==> [/usr/include]
+        implicit include dirs: [/usr/include/c++/16.1.1;/usr/include/c++/16.1.1/aarch64-unknown-linux-gnu;/usr/include/c++/16.1.1/backward;/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/include;/usr/local/include;/usr/include]
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:291 (message)"
+      - "/usr/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Parsed CXX implicit link information:
+        link line regex: [^( *|.*[/\\])(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|wild|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        linker tool regex: [^[ 	]*(->|"|[0-9]+>[ 	-]*Build:[ 	0-9]+ ms[ 	]*)?[ 	]*(([^"]*[/\\])?(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|wild))("|,| |$)]
+        ignore line: [Change Dir: '/home/divyansh/starter/build/CMakeFiles/CMakeScratch/TryCompile-NJTFaJ']
+        ignore line: []
+        ignore line: [Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_3eeea/fast]
+        ignore line: [/usr/bin/make  -f CMakeFiles/cmTC_3eeea.dir/build.make CMakeFiles/cmTC_3eeea.dir/build]
+        ignore line: [make[1]: Entering directory '/home/divyansh/starter/build/CMakeFiles/CMakeScratch/TryCompile-NJTFaJ']
+        ignore line: [Building CXX object CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o]
+        ignore line: [/usr/bin/c++   -v -o CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o -c /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp]
+        ignore line: [Using built-in specs.]
+        ignore line: [COLLECT_GCC=/usr/bin/c++]
+        ignore line: [Target: aarch64-unknown-linux-gnu]
+        ignore line: [Configured with: /build/gcc/src/gcc/configure --enable-languages=c c++ d fortran go lto m2 objc obj-c++ rust cobol --enable-bootstrap --prefix=/usr --libdir=/usr/lib --libexecdir=/usr/lib --mandir=/usr/share/man --infodir=/usr/share/info --with-bugurl=https://github.com/archlinuxarm/PKGBUILDs/issues --with-linker-hash-style=gnu --with-system-zlib --enable-checking=release --enable-clocale=gnu --enable-default-pie --enable-default-ssp --enable-gnu-indirect-function --enable-gnu-unique-object --enable-libstdcxx-backtrace --enable-linker-build-id --enable-lto --enable-plugin --enable-shared --enable-threads=posix --disable-libssp --disable-libstdcxx-pch --disable-multilib --disable-werror --disable-fixincludes --host=aarch64-unknown-linux-gnu --build=aarch64-unknown-linux-gnu --with-arch=armv8-a]
+        ignore line: [Thread model: posix]
+        ignore line: [Supported LTO compression algorithms: zlib zstd]
+        ignore line: [gcc version 16.1.1 20260430 (GCC) ]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-march=armv8-a' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_3eeea.dir/']
+        ignore line: [ /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/cc1plus -quiet -v -D_GNU_SOURCE /usr/share/cmake/Modules/CMakeCXXCompilerABI.cpp -quiet -dumpdir CMakeFiles/cmTC_3eeea.dir/ -dumpbase CMakeCXXCompilerABI.cpp.cpp -dumpbase-ext .cpp -march=armv8-a -mlittle-endian -mabi=lp64 -version -o /tmp/ccAVhUha.s]
+        ignore line: [GNU C++20 (GCC) version 16.1.1 20260430 (aarch64-unknown-linux-gnu)]
+        ignore line: [	compiled by GNU C version 16.1.1 20260430  GMP version 6.3.0  MPFR version 4.2.2  MPC version 1.4.1  isl version isl-0.28-GMP]
+        ignore line: []
+        ignore line: [GGC heuristics: --param ggc-min-expand=100 --param ggc-min-heapsize=131072]
+        ignore line: [ignoring nonexistent directory "/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/include-fixed"]
+        ignore line: [ignoring nonexistent directory "/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../aarch64-unknown-linux-gnu/include"]
+        ignore line: [#include "..." search starts here:]
+        ignore line: [#include <...> search starts here:]
+        ignore line: [ /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../include/c++/16.1.1]
+        ignore line: [ /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../include/c++/16.1.1/aarch64-unknown-linux-gnu]
+        ignore line: [ /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../include/c++/16.1.1/backward]
+        ignore line: [ /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/include]
+        ignore line: [ /usr/local/include]
+        ignore line: [ /usr/include]
+        ignore line: [End of search list.]
+        ignore line: [Compiler executable checksum: 1f26248e095c7eb0fd978f13625d2169]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-march=armv8-a' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_3eeea.dir/']
+        ignore line: [ as -v -EL -march=armv8-a -mabi=lp64 -o CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o /tmp/ccAVhUha.s]
+        ignore line: [GNU assembler version 2.46.0 (aarch64-unknown-linux-gnu) using BFD version (GNU Binutils) 2.46.0]
+        ignore line: [COMPILER_PATH=/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/:/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/:/usr/lib/gcc/aarch64-unknown-linux-gnu/:/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/:/usr/lib/gcc/aarch64-unknown-linux-gnu/]
+        ignore line: [LIBRARY_PATH=/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/:/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/:/lib/../lib/:/usr/lib/../lib/:/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../:/lib/:/usr/lib/]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o' '-c' '-shared-libgcc' '-march=armv8-a' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.']
+        ignore line: [Linking CXX executable cmTC_3eeea]
+        ignore line: [/usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_3eeea.dir/link.txt --verbose=1]
+        ignore line: [Using built-in specs.]
+        ignore line: [COLLECT_GCC=/usr/bin/c++]
+        ignore line: [COLLECT_LTO_WRAPPER=/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/lto-wrapper]
+        ignore line: [Target: aarch64-unknown-linux-gnu]
+        ignore line: [Configured with: /build/gcc/src/gcc/configure --enable-languages=c c++ d fortran go lto m2 objc obj-c++ rust cobol --enable-bootstrap --prefix=/usr --libdir=/usr/lib --libexecdir=/usr/lib --mandir=/usr/share/man --infodir=/usr/share/info --with-bugurl=https://github.com/archlinuxarm/PKGBUILDs/issues --with-linker-hash-style=gnu --with-system-zlib --enable-checking=release --enable-clocale=gnu --enable-default-pie --enable-default-ssp --enable-gnu-indirect-function --enable-gnu-unique-object --enable-libstdcxx-backtrace --enable-linker-build-id --enable-lto --enable-plugin --enable-shared --enable-threads=posix --disable-libssp --disable-libstdcxx-pch --disable-multilib --disable-werror --disable-fixincludes --host=aarch64-unknown-linux-gnu --build=aarch64-unknown-linux-gnu --with-arch=armv8-a]
+        ignore line: [Thread model: posix]
+        ignore line: [Supported LTO compression algorithms: zlib zstd]
+        ignore line: [gcc version 16.1.1 20260430 (GCC) ]
+        ignore line: [COMPILER_PATH=/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/:/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/:/usr/lib/gcc/aarch64-unknown-linux-gnu/:/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/:/usr/lib/gcc/aarch64-unknown-linux-gnu/]
+        ignore line: [LIBRARY_PATH=/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/:/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/:/lib/../lib/:/usr/lib/../lib/:/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../:/lib/:/usr/lib/]
+        ignore line: [COLLECT_GCC_OPTIONS='-v' '-o' 'cmTC_3eeea' '-shared-libgcc' '-march=armv8-a' '-mlittle-endian' '-mabi=lp64' '-dumpdir' 'cmTC_3eeea.']
+        link line: [ /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/collect2 -plugin /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/liblto_plugin.so -plugin-opt=/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/lto-wrapper -plugin-opt=-fresolution=/tmp/ccb4LEiO.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr --hash-style=gnu -dynamic-linker /lib/ld-linux-aarch64.so.1 -X -EL -maarch64linux -pie -o cmTC_3eeea /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/Scrt1.o /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/crti.o /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/crtbeginS.o -L/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1 -L/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib -L/lib/../lib -L/usr/lib/../lib -L/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/crtendS.o /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/crtn.o]
+          arg [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/collect2] ==> ignore
+          arg [-plugin] ==> ignore, skip following value
+          arg [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/liblto_plugin.so] ==> skip value of -plugin
+          arg [-plugin-opt=/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/lto-wrapper] ==> ignore
+          arg [-plugin-opt=-fresolution=/tmp/ccb4LEiO.res] ==> ignore
+          arg [-plugin-opt=-pass-through=-lgcc_s] ==> ignore
+          arg [-plugin-opt=-pass-through=-lgcc] ==> ignore
+          arg [-plugin-opt=-pass-through=-latomic_asneeded] ==> ignore
+          arg [-plugin-opt=-pass-through=-lc] ==> ignore
+          arg [-plugin-opt=-pass-through=-lgcc_s] ==> ignore
+          arg [-plugin-opt=-pass-through=-lgcc] ==> ignore
+          arg [--build-id] ==> ignore
+          arg [--eh-frame-hdr] ==> ignore
+          arg [--hash-style=gnu] ==> ignore
+          arg [-dynamic-linker] ==> ignore, skip following value
+          arg [/lib/ld-linux-aarch64.so.1] ==> skip value of -dynamic-linker
+          arg [-X] ==> ignore
+          arg [-EL] ==> ignore
+          arg [-maarch64linux] ==> ignore
+          arg [-pie] ==> ignore
+          arg [-o] ==> ignore, skip following value
+          arg [cmTC_3eeea] ==> skip value of -o
+          arg [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/Scrt1.o] ==> obj [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/Scrt1.o]
+          arg [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/crti.o] ==> obj [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/crti.o]
+          arg [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/crtbeginS.o] ==> obj [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/crtbeginS.o]
+          arg [-L/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1] ==> dir [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1]
+          arg [-L/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib] ==> dir [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib]
+          arg [-L/lib/../lib] ==> dir [/lib/../lib]
+          arg [-L/usr/lib/../lib] ==> dir [/usr/lib/../lib]
+          arg [-L/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../..] ==> dir [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../..]
+          arg [-L/lib] ==> dir [/lib]
+          arg [-L/usr/lib] ==> dir [/usr/lib]
+          arg [-v] ==> ignore
+          arg [CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o] ==> ignore
+          arg [-lstdc++] ==> lib [stdc++]
+          arg [-lm] ==> lib [m]
+          arg [-lgcc_s] ==> lib [gcc_s]
+          arg [-lgcc] ==> lib [gcc]
+          arg [-latomic_asneeded] ==> lib [atomic_asneeded]
+          arg [-lc] ==> lib [c]
+          arg [-lgcc_s] ==> lib [gcc_s]
+          arg [-lgcc] ==> lib [gcc]
+          arg [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/crtendS.o] ==> obj [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/crtendS.o]
+          arg [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/crtn.o] ==> obj [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/crtn.o]
+        ignore line: [collect2 version 16.1.1 20260430]
+        link line: [/usr/bin/ld -plugin /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/liblto_plugin.so -plugin-opt=/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/lto-wrapper -plugin-opt=-fresolution=/tmp/ccb4LEiO.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr --hash-style=gnu -dynamic-linker /lib/ld-linux-aarch64.so.1 -X -EL -maarch64linux -pie -o cmTC_3eeea /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/Scrt1.o /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/crti.o /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/crtbeginS.o -L/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1 -L/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib -L/lib/../lib -L/usr/lib/../lib -L/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/crtendS.o /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/crtn.o] ==> linker [/usr/bin/ld]
+        ignore line: [/usr/bin/ld -plugin /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/liblto_plugin.so -plugin-opt=/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/lto-wrapper -plugin-opt=-fresolution=/tmp/ccb4LEiO.res -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc -plugin-opt=-pass-through=-latomic_asneeded -plugin-opt=-pass-through=-lc -plugin-opt=-pass-through=-lgcc_s -plugin-opt=-pass-through=-lgcc --build-id --eh-frame-hdr --hash-style=gnu -dynamic-linker /lib/ld-linux-aarch64.so.1 -X -EL -maarch64linux -pie -o cmTC_3eeea /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/Scrt1.o /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/crti.o /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/crtbeginS.o -L/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1 -L/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib -L/lib/../lib -L/usr/lib/../lib -L/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../.. -L/lib -L/usr/lib -v CMakeFiles/cmTC_3eeea.dir/CMakeCXXCompilerABI.cpp.o -lstdc++ -lm -lgcc_s -lgcc -latomic_asneeded -lc -lgcc_s -lgcc /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/crtendS.o /usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/crtn.o]
+        linker tool for 'CXX': /usr/bin/ld 
+        collapse obj [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/Scrt1.o] ==> [/usr/lib/Scrt1.o]
+        collapse obj [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/crti.o] ==> [/usr/lib/crti.o]
+        collapse obj [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib/crtn.o] ==> [/usr/lib/crtn.o]
+        collapse library dir [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1] ==> [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1]
+        collapse library dir [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../../../lib] ==> [/usr/lib]
+        collapse library dir [/lib/../lib] ==> [/lib]
+        collapse library dir [/usr/lib/../lib] ==> [/usr/lib]
+        collapse library dir [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/../../..] ==> [/usr/lib]
+        collapse library dir [/lib] ==> [/lib]
+        collapse library dir [/usr/lib] ==> [/usr/lib]
+        implicit libs: [stdc++;m;gcc_s;gcc;atomic_asneeded;c;gcc_s;gcc]
+        implicit objs: [/usr/lib/Scrt1.o;/usr/lib/crti.o;/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/crtbeginS.o;/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1/crtendS.o;/usr/lib/crtn.o]
+        implicit dirs: [/usr/lib/gcc/aarch64-unknown-linux-gnu/16.1.1;/usr/lib;/lib]
+        implicit fwks: []
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/Internal/CMakeDetermineLinkerId.cmake:41 (message)"
+      - "/usr/share/cmake/Modules/CMakeDetermineCompilerABI.cmake:337 (cmake_determine_linker_id)"
+      - "/usr/share/cmake/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:2 (project)"
+    message: |
+      Running the CXX compiler's linker: "/usr/bin/ld" "-v"
+      GNU ld (GNU Binutils) 2.46.0
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/FindVulkan.cmake:453 (find_path)"
+      - "CMakeLists.txt:14 (find_package)"
+    mode: "path"
+    variable: "Vulkan_INCLUDE_DIR"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "vulkan/vulkan.h"
+    candidate_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+      - "/usr/local/include/"
+      - "/usr/local/"
+      - "/usr/include/"
+      - "/usr/"
+      - "/include/"
+      - "/usr/X11R6/include/"
+      - "/usr/X11R6/"
+      - "/usr/pkg/include/"
+      - "/usr/pkg/"
+      - "/opt/include/"
+      - "/opt/"
+      - "/usr/include/X11/"
+    searched_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/vulkan/vulkan.h"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/vulkan/vulkan.h"
+      - "/home/divyansh/.local/share/mise/shims/vulkan/vulkan.h"
+      - "/usr/share/omarchy/bin/vulkan/vulkan.h"
+      - "/usr/local/sbin/vulkan/vulkan.h"
+      - "/usr/local/bin/vulkan/vulkan.h"
+      - "/usr/bin/vulkan/vulkan.h"
+      - "/home/divyansh/.local/bin/vulkan/vulkan.h"
+      - "/usr/share/dotnet/vulkan/vulkan.h"
+      - "/home/divyansh/.dotnet/tools/vulkan/vulkan.h"
+      - "/usr/bin/site_perl/vulkan/vulkan.h"
+      - "/usr/bin/vendor_perl/vulkan/vulkan.h"
+      - "/usr/bin/core_perl/vulkan/vulkan.h"
+      - "/usr/local/include/vulkan/vulkan.h"
+      - "/usr/local/vulkan/vulkan.h"
+    found: "/usr/include/"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/usr"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+      CMAKE_SYSTEM_INCLUDE_PATH:
+        - "/usr/include/X11"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/FindVulkan.cmake:460 (find_library)"
+      - "CMakeLists.txt:14 (find_package)"
+    mode: "library"
+    variable: "Vulkan_LIBRARY"
+    description: "Path to a library."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "vulkan"
+    candidate_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+      - "/usr/local/lib/"
+      - "/usr/local/"
+      - "/usr/lib/"
+      - "/usr/"
+      - "/lib/"
+      - "/usr/X11R6/lib/"
+      - "/usr/X11R6/"
+      - "/usr/pkg/lib/"
+      - "/usr/pkg/"
+      - "/opt/lib/"
+      - "/opt/"
+      - "/usr/lib/X11/"
+    searched_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+      - "/usr/local/lib/"
+      - "/usr/local/"
+    found: "/usr/lib/libvulkan.so"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/usr"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+      CMAKE_SYSTEM_LIBRARY_PATH:
+        - "/usr/lib/X11"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/FindVulkan.cmake:493 (find_program)"
+      - "CMakeLists.txt:14 (find_package)"
+    mode: "program"
+    variable: "Vulkan_GLSLC_EXECUTABLE"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "glslc"
+    candidate_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+      - "/usr/local/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/"
+      - "/usr/bin/"
+      - "/usr/sbin/"
+      - "/usr/"
+      - "/bin/"
+      - "/sbin/"
+      - "/usr/X11R6/bin/"
+      - "/usr/X11R6/sbin/"
+      - "/usr/X11R6/"
+      - "/usr/pkg/bin/"
+      - "/usr/pkg/sbin/"
+      - "/usr/pkg/"
+      - "/opt/bin/"
+      - "/opt/sbin/"
+      - "/opt/"
+    searched_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/glslc"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/glslc"
+      - "/home/divyansh/.local/share/mise/shims/glslc"
+      - "/usr/share/omarchy/bin/glslc"
+      - "/usr/local/sbin/glslc"
+      - "/usr/local/bin/glslc"
+    found: "/usr/bin/glslc"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/usr"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/FindVulkan.cmake:501 (find_program)"
+      - "CMakeLists.txt:14 (find_package)"
+    mode: "program"
+    variable: "Vulkan_GLSLANG_VALIDATOR_EXECUTABLE"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "glslangValidator"
+    candidate_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/"
+      - "/usr/bin/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/"
+      - "/usr/local/bin/"
+      - "/usr/local/sbin/"
+      - "/usr/local/"
+      - "/usr/bin/"
+      - "/usr/sbin/"
+      - "/usr/"
+      - "/bin/"
+      - "/sbin/"
+      - "/usr/X11R6/bin/"
+      - "/usr/X11R6/sbin/"
+      - "/usr/X11R6/"
+      - "/usr/pkg/bin/"
+      - "/usr/pkg/sbin/"
+      - "/usr/pkg/"
+      - "/opt/bin/"
+      - "/opt/sbin/"
+      - "/opt/"
+    searched_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/glslangValidator"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/glslangValidator"
+      - "/home/divyansh/.local/share/mise/shims/glslangValidator"
+      - "/usr/share/omarchy/bin/glslangValidator"
+      - "/usr/local/sbin/glslangValidator"
+      - "/usr/local/bin/glslangValidator"
+    found: "/usr/bin/glslangValidator"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/usr"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/Internal/CheckSourceCompiles.cmake:84 (try_compile)"
+      - "/usr/share/cmake/Modules/CheckCXXSourceCompiles.cmake:103 (cmake_check_source_compiles)"
+      - "/usr/share/cmake/Modules/FindThreads.cmake:162 (check_cxx_source_compiles)"
+      - "/usr/share/cmake/Modules/FindThreads.cmake:226 (_threads_check_libc)"
+      - "/usr/share/cmake/Modules/CMakeFindDependencyMacro.cmake:93 (find_package)"
+      - "/usr/share/cmake/Modules/CMakeFindDependencyMacro.cmake:125 (__find_dependency_common)"
+      - "/usr/lib/cmake/glfw3/glfw3Config.cmake:2 (find_dependency)"
+      - "CMakeLists.txt:15 (find_package)"
+    checks:
+      - "Performing Test CMAKE_HAVE_LIBC_PTHREAD"
+    directories:
+      source: "/home/divyansh/starter/build/CMakeFiles/CMakeScratch/TryCompile-K7NiSj"
+      binary: "/home/divyansh/starter/build/CMakeFiles/CMakeScratch/TryCompile-K7NiSj"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: ""
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_EXE_LINKER_FLAGS: ""
+    buildResult:
+      variable: "CMAKE_HAVE_LIBC_PTHREAD"
+      cached: true
+      stdout: |
+        Change Dir: '/home/divyansh/starter/build/CMakeFiles/CMakeScratch/TryCompile-K7NiSj'
+        
+        Run Build Command(s): /usr/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile cmTC_9bd99/fast
+        /usr/bin/make  -f CMakeFiles/cmTC_9bd99.dir/build.make CMakeFiles/cmTC_9bd99.dir/build
+        make[1]: Entering directory '/home/divyansh/starter/build/CMakeFiles/CMakeScratch/TryCompile-K7NiSj'
+        Building CXX object CMakeFiles/cmTC_9bd99.dir/src.cxx.o
+        /usr/bin/c++ -DCMAKE_HAVE_LIBC_PTHREAD  -std=c++20 -o CMakeFiles/cmTC_9bd99.dir/src.cxx.o -c /home/divyansh/starter/build/CMakeFiles/CMakeScratch/TryCompile-K7NiSj/src.cxx
+        Linking CXX executable cmTC_9bd99
+        /usr/bin/cmake -E cmake_link_script CMakeFiles/cmTC_9bd99.dir/link.txt --verbose=1
+        /usr/bin/c++ CMakeFiles/cmTC_9bd99.dir/src.cxx.o -o cmTC_9bd99
+        make[1]: Leaving directory '/home/divyansh/starter/build/CMakeFiles/CMakeScratch/TryCompile-K7NiSj'
+        
+      exitCode: 0
+  -
+    kind: "find_package-v1"
+    backtrace:
+      - "CMakeLists.txt:15 (find_package)"
+    name: "glfw3"
+    configs:
+      -
+        filename: "glfw3.cps"
+        kind: "cps"
+      -
+        filename: "glfw3Config.cmake"
+        kind: "cmake"
+      -
+        filename: "glfw3-config.cmake"
+        kind: "cmake"
+    version_request:
+      exact: false
+    settings:
+      required: "required_explicit"
+      quiet: false
+      global: false
+      policy_scope: true
+      bypass_provider: false
+      names:
+        - "glfw3"
+      path_suffixes:
+        - ""
+      paths:
+        CMAKE_FIND_USE_CMAKE_PATH: true
+        CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+        CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+        CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+        CMAKE_FIND_USE_INSTALL_PREFIX: true
+        CMAKE_FIND_USE_PACKAGE_ROOT_PATH: true
+        CMAKE_FIND_USE_CMAKE_PACKAGE_REGISTRY: true
+        CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY: true
+        CMAKE_FIND_ROOT_PATH_MODE: "BOTH"
+    candidates:
+      -
+        path: "/home/divyansh/starter/build/CMakeFiles/pkgRedirects/glfw3Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/starter/build/CMakeFiles/pkgRedirects/glfw3-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/starter/build/CMakeFiles/pkgRedirects/lib/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/starter/build/CMakeFiles/pkgRedirects/share/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/state/omarchy/agent-accounts/glfw3Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/state/omarchy/agent-accounts/glfw3-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/state/omarchy/agent-accounts/lib/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/state/omarchy/agent-accounts/share/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/share/mise/installs/node/26.13.1/glfw3Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/share/mise/installs/node/26.13.1/glfw3-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/share/mise/installs/node/26.13.1/lib/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/share/mise/installs/node/26.13.1/share/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/share/mise/shims/glfw3Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/share/mise/shims/glfw3-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/share/mise/shims/lib/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/share/mise/shims/share/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/share/omarchy/glfw3Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/usr/share/omarchy/glfw3-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/usr/share/omarchy/lib/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/share/omarchy/share/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/local/glfw3Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/usr/local/glfw3-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/usr/local/lib/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/local/share/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/glfw3Config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/usr/glfw3-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/usr/lib/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/share/cps/glfw3.cps"
+        mode: "cps"
+        reason: "no_exist"
+    found:
+      path: "/usr/lib/cmake/glfw3/glfw3Config.cmake"
+      mode: "config"
+      version: "3.5.1"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/usr"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+  -
+    kind: "find_package-v1"
+    backtrace:
+      - "CMakeLists.txt:16 (find_package)"
+    name: "glm"
+    configs:
+      -
+        filename: "glm.cps"
+        kind: "cps"
+      -
+        filename: "glmConfig.cmake"
+        kind: "cmake"
+      -
+        filename: "glm-config.cmake"
+        kind: "cmake"
+    version_request:
+      exact: false
+    settings:
+      required: "required_explicit"
+      quiet: false
+      global: false
+      policy_scope: true
+      bypass_provider: false
+      names:
+        - "glm"
+      path_suffixes:
+        - ""
+      paths:
+        CMAKE_FIND_USE_CMAKE_PATH: true
+        CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+        CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+        CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+        CMAKE_FIND_USE_INSTALL_PREFIX: true
+        CMAKE_FIND_USE_PACKAGE_ROOT_PATH: true
+        CMAKE_FIND_USE_CMAKE_PACKAGE_REGISTRY: true
+        CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY: true
+        CMAKE_FIND_ROOT_PATH_MODE: "BOTH"
+    candidates:
+      -
+        path: "/home/divyansh/starter/build/CMakeFiles/pkgRedirects/glmConfig.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/starter/build/CMakeFiles/pkgRedirects/glm-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/starter/build/CMakeFiles/pkgRedirects/lib/cps/glm.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/starter/build/CMakeFiles/pkgRedirects/share/cps/glm.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/state/omarchy/agent-accounts/glmConfig.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/state/omarchy/agent-accounts/glm-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/state/omarchy/agent-accounts/lib/cps/glm.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/state/omarchy/agent-accounts/share/cps/glm.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/share/mise/installs/node/26.13.1/glmConfig.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/share/mise/installs/node/26.13.1/glm-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/share/mise/installs/node/26.13.1/lib/cps/glm.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/share/mise/installs/node/26.13.1/share/cps/glm.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/share/mise/shims/glmConfig.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/share/mise/shims/glm-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/share/mise/shims/lib/cps/glm.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/home/divyansh/.local/share/mise/shims/share/cps/glm.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/share/omarchy/glmConfig.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/usr/share/omarchy/glm-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/usr/share/omarchy/lib/cps/glm.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/share/omarchy/share/cps/glm.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/local/glmConfig.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/usr/local/glm-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/usr/local/lib/cps/glm.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/local/share/cps/glm.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/glmConfig.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/usr/glm-config.cmake"
+        mode: "config"
+        reason: "no_exist"
+      -
+        path: "/usr/lib/cps/glm.cps"
+        mode: "cps"
+        reason: "no_exist"
+      -
+        path: "/usr/share/cps/glm.cps"
+        mode: "cps"
+        reason: "no_exist"
+    found:
+      path: "/usr/lib/cmake/glm/glmConfig.cmake"
+      mode: "config"
+      version: "1.0.3"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/usr"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/FindFreetype.cmake:132 (find_path)"
+      - "CMakeLists.txt:17 (find_package)"
+    mode: "path"
+    variable: "FREETYPE_INCLUDE_DIR_ft2build"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "ft2build.h"
+    candidate_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/include/freetype2/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/include/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/freetype2/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/include/freetype2/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/include/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/freetype2/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/include/freetype2/"
+      - "/home/divyansh/.local/share/mise/shims/include/"
+      - "/home/divyansh/.local/share/mise/shims/freetype2/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/include/freetype2/"
+      - "/usr/share/omarchy/bin/include/"
+      - "/usr/share/omarchy/bin/freetype2/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/include/freetype2/"
+      - "/usr/local/sbin/include/"
+      - "/usr/local/sbin/freetype2/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/include/freetype2/"
+      - "/usr/local/bin/include/"
+      - "/usr/local/bin/freetype2/"
+      - "/usr/local/bin/"
+      - "/usr/bin/include/freetype2/"
+      - "/usr/bin/include/"
+      - "/usr/bin/freetype2/"
+      - "/usr/bin/"
+      - "/home/divyansh/.local/bin/include/freetype2/"
+      - "/home/divyansh/.local/bin/include/"
+      - "/home/divyansh/.local/bin/freetype2/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/include/freetype2/"
+      - "/usr/share/dotnet/include/"
+      - "/usr/share/dotnet/freetype2/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/include/freetype2/"
+      - "/home/divyansh/.dotnet/tools/include/"
+      - "/home/divyansh/.dotnet/tools/freetype2/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/include/freetype2/"
+      - "/usr/bin/site_perl/include/"
+      - "/usr/bin/site_perl/freetype2/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/include/freetype2/"
+      - "/usr/bin/vendor_perl/include/"
+      - "/usr/bin/vendor_perl/freetype2/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/include/freetype2/"
+      - "/usr/bin/core_perl/include/"
+      - "/usr/bin/core_perl/freetype2/"
+      - "/usr/bin/core_perl/"
+      - "/usr/local/include/include/freetype2/"
+      - "/usr/local/include/include/"
+      - "/usr/local/include/freetype2/"
+      - "/usr/local/include/"
+      - "/usr/local/include/freetype2/"
+      - "/usr/local/include/"
+      - "/usr/local/freetype2/"
+      - "/usr/local/"
+      - "/usr/include/include/freetype2/"
+      - "/usr/include/include/"
+      - "/usr/include/freetype2/"
+      - "/usr/include/"
+      - "/usr/include/freetype2/"
+      - "/usr/include/"
+      - "/usr/freetype2/"
+      - "/usr/"
+      - "/include/include/freetype2/"
+      - "/include/include/"
+      - "/include/freetype2/"
+      - "/include/"
+      - "/usr/X11R6/include/include/freetype2/"
+      - "/usr/X11R6/include/include/"
+      - "/usr/X11R6/include/freetype2/"
+      - "/usr/X11R6/include/"
+      - "/usr/X11R6/include/freetype2/"
+      - "/usr/X11R6/include/"
+      - "/usr/X11R6/freetype2/"
+      - "/usr/X11R6/"
+      - "/usr/pkg/include/include/freetype2/"
+      - "/usr/pkg/include/include/"
+      - "/usr/pkg/include/freetype2/"
+      - "/usr/pkg/include/"
+      - "/usr/pkg/include/freetype2/"
+      - "/usr/pkg/include/"
+      - "/usr/pkg/freetype2/"
+      - "/usr/pkg/"
+      - "/opt/include/include/freetype2/"
+      - "/opt/include/include/"
+      - "/opt/include/freetype2/"
+      - "/opt/include/"
+      - "/opt/include/freetype2/"
+      - "/opt/include/"
+      - "/opt/freetype2/"
+      - "/opt/"
+      - "/usr/include/X11/include/freetype2/"
+      - "/usr/include/X11/include/"
+      - "/usr/include/X11/freetype2/"
+      - "/usr/include/X11/"
+    searched_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/include/freetype2/ft2build.h"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/include/ft2build.h"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/freetype2/ft2build.h"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/ft2build.h"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/include/freetype2/ft2build.h"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/include/ft2build.h"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/freetype2/ft2build.h"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/ft2build.h"
+      - "/home/divyansh/.local/share/mise/shims/include/freetype2/ft2build.h"
+      - "/home/divyansh/.local/share/mise/shims/include/ft2build.h"
+      - "/home/divyansh/.local/share/mise/shims/freetype2/ft2build.h"
+      - "/home/divyansh/.local/share/mise/shims/ft2build.h"
+      - "/usr/share/omarchy/bin/include/freetype2/ft2build.h"
+      - "/usr/share/omarchy/bin/include/ft2build.h"
+      - "/usr/share/omarchy/bin/freetype2/ft2build.h"
+      - "/usr/share/omarchy/bin/ft2build.h"
+      - "/usr/local/sbin/include/freetype2/ft2build.h"
+      - "/usr/local/sbin/include/ft2build.h"
+      - "/usr/local/sbin/freetype2/ft2build.h"
+      - "/usr/local/sbin/ft2build.h"
+      - "/usr/local/bin/include/freetype2/ft2build.h"
+      - "/usr/local/bin/include/ft2build.h"
+      - "/usr/local/bin/freetype2/ft2build.h"
+      - "/usr/local/bin/ft2build.h"
+      - "/usr/bin/include/freetype2/ft2build.h"
+      - "/usr/bin/include/ft2build.h"
+      - "/usr/bin/freetype2/ft2build.h"
+      - "/usr/bin/ft2build.h"
+      - "/home/divyansh/.local/bin/include/freetype2/ft2build.h"
+      - "/home/divyansh/.local/bin/include/ft2build.h"
+      - "/home/divyansh/.local/bin/freetype2/ft2build.h"
+      - "/home/divyansh/.local/bin/ft2build.h"
+      - "/usr/share/dotnet/include/freetype2/ft2build.h"
+      - "/usr/share/dotnet/include/ft2build.h"
+      - "/usr/share/dotnet/freetype2/ft2build.h"
+      - "/usr/share/dotnet/ft2build.h"
+      - "/home/divyansh/.dotnet/tools/include/freetype2/ft2build.h"
+      - "/home/divyansh/.dotnet/tools/include/ft2build.h"
+      - "/home/divyansh/.dotnet/tools/freetype2/ft2build.h"
+      - "/home/divyansh/.dotnet/tools/ft2build.h"
+      - "/usr/bin/site_perl/include/freetype2/ft2build.h"
+      - "/usr/bin/site_perl/include/ft2build.h"
+      - "/usr/bin/site_perl/freetype2/ft2build.h"
+      - "/usr/bin/site_perl/ft2build.h"
+      - "/usr/bin/vendor_perl/include/freetype2/ft2build.h"
+      - "/usr/bin/vendor_perl/include/ft2build.h"
+      - "/usr/bin/vendor_perl/freetype2/ft2build.h"
+      - "/usr/bin/vendor_perl/ft2build.h"
+      - "/usr/bin/core_perl/include/freetype2/ft2build.h"
+      - "/usr/bin/core_perl/include/ft2build.h"
+      - "/usr/bin/core_perl/freetype2/ft2build.h"
+      - "/usr/bin/core_perl/ft2build.h"
+      - "/usr/local/include/include/freetype2/ft2build.h"
+      - "/usr/local/include/include/ft2build.h"
+      - "/usr/local/include/freetype2/ft2build.h"
+      - "/usr/local/include/ft2build.h"
+      - "/usr/local/include/freetype2/ft2build.h"
+      - "/usr/local/include/ft2build.h"
+      - "/usr/local/freetype2/ft2build.h"
+      - "/usr/local/ft2build.h"
+      - "/usr/include/include/freetype2/ft2build.h"
+      - "/usr/include/include/ft2build.h"
+    found: "/usr/include/freetype2/"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/usr"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+      CMAKE_SYSTEM_INCLUDE_PATH:
+        - "/usr/include/X11"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/FindFreetype.cmake:142 (find_path)"
+      - "CMakeLists.txt:17 (find_package)"
+    mode: "path"
+    variable: "FREETYPE_INCLUDE_DIR_freetype2"
+    description: "Path to a file."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "freetype/config/ftheader.h"
+      - "config/ftheader.h"
+    candidate_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/include/freetype2/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/include/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/freetype2/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/include/freetype2/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/include/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/freetype2/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/include/freetype2/"
+      - "/home/divyansh/.local/share/mise/shims/include/"
+      - "/home/divyansh/.local/share/mise/shims/freetype2/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/include/freetype2/"
+      - "/usr/share/omarchy/bin/include/"
+      - "/usr/share/omarchy/bin/freetype2/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/include/freetype2/"
+      - "/usr/local/sbin/include/"
+      - "/usr/local/sbin/freetype2/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/include/freetype2/"
+      - "/usr/local/bin/include/"
+      - "/usr/local/bin/freetype2/"
+      - "/usr/local/bin/"
+      - "/usr/bin/include/freetype2/"
+      - "/usr/bin/include/"
+      - "/usr/bin/freetype2/"
+      - "/usr/bin/"
+      - "/home/divyansh/.local/bin/include/freetype2/"
+      - "/home/divyansh/.local/bin/include/"
+      - "/home/divyansh/.local/bin/freetype2/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/include/freetype2/"
+      - "/usr/share/dotnet/include/"
+      - "/usr/share/dotnet/freetype2/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/include/freetype2/"
+      - "/home/divyansh/.dotnet/tools/include/"
+      - "/home/divyansh/.dotnet/tools/freetype2/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/include/freetype2/"
+      - "/usr/bin/site_perl/include/"
+      - "/usr/bin/site_perl/freetype2/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/include/freetype2/"
+      - "/usr/bin/vendor_perl/include/"
+      - "/usr/bin/vendor_perl/freetype2/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/include/freetype2/"
+      - "/usr/bin/core_perl/include/"
+      - "/usr/bin/core_perl/freetype2/"
+      - "/usr/bin/core_perl/"
+      - "/usr/local/include/include/freetype2/"
+      - "/usr/local/include/include/"
+      - "/usr/local/include/freetype2/"
+      - "/usr/local/include/"
+      - "/usr/local/include/freetype2/"
+      - "/usr/local/include/"
+      - "/usr/local/freetype2/"
+      - "/usr/local/"
+      - "/usr/include/include/freetype2/"
+      - "/usr/include/include/"
+      - "/usr/include/freetype2/"
+      - "/usr/include/"
+      - "/usr/include/freetype2/"
+      - "/usr/include/"
+      - "/usr/freetype2/"
+      - "/usr/"
+      - "/include/include/freetype2/"
+      - "/include/include/"
+      - "/include/freetype2/"
+      - "/include/"
+      - "/usr/X11R6/include/include/freetype2/"
+      - "/usr/X11R6/include/include/"
+      - "/usr/X11R6/include/freetype2/"
+      - "/usr/X11R6/include/"
+      - "/usr/X11R6/include/freetype2/"
+      - "/usr/X11R6/include/"
+      - "/usr/X11R6/freetype2/"
+      - "/usr/X11R6/"
+      - "/usr/pkg/include/include/freetype2/"
+      - "/usr/pkg/include/include/"
+      - "/usr/pkg/include/freetype2/"
+      - "/usr/pkg/include/"
+      - "/usr/pkg/include/freetype2/"
+      - "/usr/pkg/include/"
+      - "/usr/pkg/freetype2/"
+      - "/usr/pkg/"
+      - "/opt/include/include/freetype2/"
+      - "/opt/include/include/"
+      - "/opt/include/freetype2/"
+      - "/opt/include/"
+      - "/opt/include/freetype2/"
+      - "/opt/include/"
+      - "/opt/freetype2/"
+      - "/opt/"
+      - "/usr/include/X11/include/freetype2/"
+      - "/usr/include/X11/include/"
+      - "/usr/include/X11/freetype2/"
+      - "/usr/include/X11/"
+    searched_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/include/freetype2/freetype/config/ftheader.h"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/include/freetype/config/ftheader.h"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/freetype2/freetype/config/ftheader.h"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/freetype/config/ftheader.h"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/include/freetype2/freetype/config/ftheader.h"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/include/freetype/config/ftheader.h"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/freetype2/freetype/config/ftheader.h"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/freetype/config/ftheader.h"
+      - "/home/divyansh/.local/share/mise/shims/include/freetype2/freetype/config/ftheader.h"
+      - "/home/divyansh/.local/share/mise/shims/include/freetype/config/ftheader.h"
+      - "/home/divyansh/.local/share/mise/shims/freetype2/freetype/config/ftheader.h"
+      - "/home/divyansh/.local/share/mise/shims/freetype/config/ftheader.h"
+      - "/usr/share/omarchy/bin/include/freetype2/freetype/config/ftheader.h"
+      - "/usr/share/omarchy/bin/include/freetype/config/ftheader.h"
+      - "/usr/share/omarchy/bin/freetype2/freetype/config/ftheader.h"
+      - "/usr/share/omarchy/bin/freetype/config/ftheader.h"
+      - "/usr/local/sbin/include/freetype2/freetype/config/ftheader.h"
+      - "/usr/local/sbin/include/freetype/config/ftheader.h"
+      - "/usr/local/sbin/freetype2/freetype/config/ftheader.h"
+      - "/usr/local/sbin/freetype/config/ftheader.h"
+      - "/usr/local/bin/include/freetype2/freetype/config/ftheader.h"
+      - "/usr/local/bin/include/freetype/config/ftheader.h"
+      - "/usr/local/bin/freetype2/freetype/config/ftheader.h"
+      - "/usr/local/bin/freetype/config/ftheader.h"
+      - "/usr/bin/include/freetype2/freetype/config/ftheader.h"
+      - "/usr/bin/include/freetype/config/ftheader.h"
+      - "/usr/bin/freetype2/freetype/config/ftheader.h"
+      - "/usr/bin/freetype/config/ftheader.h"
+      - "/home/divyansh/.local/bin/include/freetype2/freetype/config/ftheader.h"
+      - "/home/divyansh/.local/bin/include/freetype/config/ftheader.h"
+      - "/home/divyansh/.local/bin/freetype2/freetype/config/ftheader.h"
+      - "/home/divyansh/.local/bin/freetype/config/ftheader.h"
+      - "/usr/share/dotnet/include/freetype2/freetype/config/ftheader.h"
+      - "/usr/share/dotnet/include/freetype/config/ftheader.h"
+      - "/usr/share/dotnet/freetype2/freetype/config/ftheader.h"
+      - "/usr/share/dotnet/freetype/config/ftheader.h"
+      - "/home/divyansh/.dotnet/tools/include/freetype2/freetype/config/ftheader.h"
+      - "/home/divyansh/.dotnet/tools/include/freetype/config/ftheader.h"
+      - "/home/divyansh/.dotnet/tools/freetype2/freetype/config/ftheader.h"
+      - "/home/divyansh/.dotnet/tools/freetype/config/ftheader.h"
+      - "/usr/bin/site_perl/include/freetype2/freetype/config/ftheader.h"
+      - "/usr/bin/site_perl/include/freetype/config/ftheader.h"
+      - "/usr/bin/site_perl/freetype2/freetype/config/ftheader.h"
+      - "/usr/bin/site_perl/freetype/config/ftheader.h"
+      - "/usr/bin/vendor_perl/include/freetype2/freetype/config/ftheader.h"
+      - "/usr/bin/vendor_perl/include/freetype/config/ftheader.h"
+      - "/usr/bin/vendor_perl/freetype2/freetype/config/ftheader.h"
+      - "/usr/bin/vendor_perl/freetype/config/ftheader.h"
+      - "/usr/bin/core_perl/include/freetype2/freetype/config/ftheader.h"
+      - "/usr/bin/core_perl/include/freetype/config/ftheader.h"
+      - "/usr/bin/core_perl/freetype2/freetype/config/ftheader.h"
+      - "/usr/bin/core_perl/freetype/config/ftheader.h"
+      - "/usr/local/include/include/freetype2/freetype/config/ftheader.h"
+      - "/usr/local/include/include/freetype/config/ftheader.h"
+      - "/usr/local/include/freetype2/freetype/config/ftheader.h"
+      - "/usr/local/include/freetype/config/ftheader.h"
+      - "/usr/local/include/freetype2/freetype/config/ftheader.h"
+      - "/usr/local/include/freetype/config/ftheader.h"
+      - "/usr/local/freetype2/freetype/config/ftheader.h"
+      - "/usr/local/freetype/config/ftheader.h"
+      - "/usr/include/include/freetype2/freetype/config/ftheader.h"
+      - "/usr/include/include/freetype/config/ftheader.h"
+    found: "/usr/include/freetype2/"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/usr"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+      CMAKE_SYSTEM_INCLUDE_PATH:
+        - "/usr/include/X11"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/FindFreetype.cmake:155 (find_library)"
+      - "CMakeLists.txt:17 (find_package)"
+    mode: "library"
+    variable: "FREETYPE_LIBRARY_RELEASE"
+    description: "Path to a library."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "freetype"
+      - "libfreetype"
+      - "freetype219"
+    candidate_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/lib/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/lib/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/lib/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/lib/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/lib/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/lib/"
+      - "/usr/local/bin/"
+      - "/usr/bin/lib/"
+      - "/usr/bin/"
+      - "/home/divyansh/.local/bin/lib/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/lib/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/lib/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/lib/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/lib/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/lib/"
+      - "/usr/bin/core_perl/"
+      - "/usr/local/lib/lib/"
+      - "/usr/local/lib/"
+      - "/usr/local/lib/"
+      - "/usr/local/"
+      - "/usr/lib/lib/"
+      - "/usr/lib/"
+      - "/usr/lib/"
+      - "/usr/"
+      - "/lib/lib/"
+      - "/lib/"
+      - "/usr/X11R6/lib/lib/"
+      - "/usr/X11R6/lib/"
+      - "/usr/X11R6/lib/"
+      - "/usr/X11R6/"
+      - "/usr/pkg/lib/lib/"
+      - "/usr/pkg/lib/"
+      - "/usr/pkg/lib/"
+      - "/usr/pkg/"
+      - "/opt/lib/lib/"
+      - "/opt/lib/"
+      - "/opt/lib/"
+      - "/opt/"
+      - "/usr/lib/X11/lib/"
+      - "/usr/lib/X11/"
+    searched_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/lib/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/lib/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/lib/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/lib/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/lib/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/lib/"
+      - "/usr/local/bin/"
+      - "/usr/bin/lib/"
+      - "/usr/bin/"
+      - "/home/divyansh/.local/bin/lib/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/lib/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/lib/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/lib/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/lib/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/lib/"
+      - "/usr/bin/core_perl/"
+      - "/usr/local/lib/lib/"
+      - "/usr/local/lib/"
+      - "/usr/local/lib/"
+      - "/usr/local/"
+      - "/usr/lib/lib/"
+    found: "/usr/lib/libfreetype.so"
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/usr"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+      CMAKE_SYSTEM_LIBRARY_PATH:
+        - "/usr/lib/X11"
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/usr/share/cmake/Modules/FindFreetype.cmake:164 (find_library)"
+      - "CMakeLists.txt:17 (find_package)"
+    mode: "library"
+    variable: "FREETYPE_LIBRARY_DEBUG"
+    description: "Path to a library."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "freetyped"
+      - "libfreetyped"
+      - "freetype219d"
+    candidate_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/lib/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/lib/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/lib/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/lib/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/lib/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/lib/"
+      - "/usr/local/bin/"
+      - "/usr/bin/lib/"
+      - "/usr/bin/"
+      - "/home/divyansh/.local/bin/lib/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/lib/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/lib/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/lib/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/lib/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/lib/"
+      - "/usr/bin/core_perl/"
+      - "/usr/local/lib/lib/"
+      - "/usr/local/lib/"
+      - "/usr/local/lib/"
+      - "/usr/local/"
+      - "/usr/lib/lib/"
+      - "/usr/lib/"
+      - "/usr/lib/"
+      - "/usr/"
+      - "/lib/lib/"
+      - "/lib/"
+      - "/usr/X11R6/lib/lib/"
+      - "/usr/X11R6/lib/"
+      - "/usr/X11R6/lib/"
+      - "/usr/X11R6/"
+      - "/usr/pkg/lib/lib/"
+      - "/usr/pkg/lib/"
+      - "/usr/pkg/lib/"
+      - "/usr/pkg/"
+      - "/opt/lib/lib/"
+      - "/opt/lib/"
+      - "/opt/lib/"
+      - "/opt/"
+      - "/usr/lib/X11/lib/"
+      - "/usr/lib/X11/"
+    searched_directories:
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/lib/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/lib/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/lib/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/lib/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/lib/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/lib/"
+      - "/usr/local/bin/"
+      - "/usr/bin/lib/"
+      - "/usr/bin/"
+      - "/home/divyansh/.local/bin/lib/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/lib/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/lib/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/lib/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/lib/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/lib/"
+      - "/usr/bin/core_perl/"
+      - "/usr/local/lib/lib/"
+      - "/usr/local/lib/"
+      - "/usr/local/lib/"
+      - "/usr/local/"
+      - "/usr/lib/lib/"
+      - "/usr/lib/"
+      - "/usr/lib/"
+      - "/usr/"
+      - "/lib/lib/"
+      - "/lib/"
+      - "/usr/X11R6/lib/lib/"
+      - "/usr/X11R6/lib/"
+      - "/usr/X11R6/lib/"
+      - "/usr/X11R6/"
+      - "/usr/pkg/lib/lib/"
+      - "/usr/pkg/lib/"
+      - "/usr/pkg/lib/"
+      - "/usr/pkg/"
+      - "/opt/lib/lib/"
+      - "/opt/lib/"
+      - "/opt/lib/"
+      - "/opt/"
+      - "/usr/lib/X11/lib/"
+      - "/usr/lib/X11/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/lib/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/lib/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/lib/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/lib/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/lib/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/lib/"
+      - "/usr/local/bin/"
+      - "/usr/bin/lib/"
+      - "/usr/bin/"
+      - "/home/divyansh/.local/bin/lib/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/lib/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/lib/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/lib/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/lib/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/lib/"
+      - "/usr/bin/core_perl/"
+      - "/usr/local/lib/lib/"
+      - "/usr/local/lib/"
+      - "/usr/local/lib/"
+      - "/usr/local/"
+      - "/usr/lib/lib/"
+      - "/usr/lib/"
+      - "/usr/lib/"
+      - "/usr/"
+      - "/lib/lib/"
+      - "/lib/"
+      - "/usr/X11R6/lib/lib/"
+      - "/usr/X11R6/lib/"
+      - "/usr/X11R6/lib/"
+      - "/usr/X11R6/"
+      - "/usr/pkg/lib/lib/"
+      - "/usr/pkg/lib/"
+      - "/usr/pkg/lib/"
+      - "/usr/pkg/"
+      - "/opt/lib/lib/"
+      - "/opt/lib/"
+      - "/opt/lib/"
+      - "/opt/"
+      - "/usr/lib/X11/lib/"
+      - "/usr/lib/X11/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/lib/"
+      - "/home/divyansh/.local/state/omarchy/agent-accounts/bin/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/lib/"
+      - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin/"
+      - "/home/divyansh/.local/share/mise/shims/lib/"
+      - "/home/divyansh/.local/share/mise/shims/"
+      - "/usr/share/omarchy/bin/lib/"
+      - "/usr/share/omarchy/bin/"
+      - "/usr/local/sbin/lib/"
+      - "/usr/local/sbin/"
+      - "/usr/local/bin/lib/"
+      - "/usr/local/bin/"
+      - "/usr/bin/lib/"
+      - "/usr/bin/"
+      - "/home/divyansh/.local/bin/lib/"
+      - "/home/divyansh/.local/bin/"
+      - "/usr/share/dotnet/lib/"
+      - "/usr/share/dotnet/"
+      - "/home/divyansh/.dotnet/tools/lib/"
+      - "/home/divyansh/.dotnet/tools/"
+      - "/usr/bin/site_perl/lib/"
+      - "/usr/bin/site_perl/"
+      - "/usr/bin/vendor_perl/lib/"
+      - "/usr/bin/vendor_perl/"
+      - "/usr/bin/core_perl/lib/"
+      - "/usr/bin/core_perl/"
+      - "/usr/local/lib/lib/"
+      - "/usr/local/lib/"
+      - "/usr/local/lib/"
+      - "/usr/local/"
+      - "/usr/lib/lib/"
+      - "/usr/lib/"
+      - "/usr/lib/"
+      - "/usr/"
+      - "/lib/lib/"
+      - "/lib/"
+      - "/usr/X11R6/lib/lib/"
+      - "/usr/X11R6/lib/"
+      - "/usr/X11R6/lib/"
+      - "/usr/X11R6/"
+      - "/usr/pkg/lib/lib/"
+      - "/usr/pkg/lib/"
+      - "/usr/pkg/lib/"
+      - "/usr/pkg/"
+      - "/opt/lib/lib/"
+      - "/opt/lib/"
+      - "/opt/lib/"
+      - "/opt/"
+      - "/usr/lib/X11/lib/"
+      - "/usr/lib/X11/"
+    found: false
+    search_context:
+      ENV{PATH}:
+        - "/home/divyansh/.local/state/omarchy/agent-accounts/bin"
+        - "/home/divyansh/.local/share/mise/installs/node/26.13.1/bin"
+        - "/home/divyansh/.local/share/mise/shims"
+        - "/usr/share/omarchy/bin"
+        - "/usr/local/sbin"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/home/divyansh/.local/bin"
+        - "/usr/share/dotnet"
+        - "/home/divyansh/.dotnet/tools"
+        - "/usr/bin/site_perl"
+        - "/usr/bin/vendor_perl"
+        - "/usr/bin/core_perl"
+      CMAKE_INSTALL_PREFIX: "/usr/local"
+      CMAKE_SYSTEM_PREFIX_PATH:
+        - "/usr/local"
+        - "/usr"
+        - "/"
+        - "/usr"
+        - "/usr/local"
+        - "/usr/X11R6"
+        - "/usr/pkg"
+        - "/opt"
+      CMAKE_SYSTEM_LIBRARY_PATH:
+        - "/usr/lib/X11"
+...
